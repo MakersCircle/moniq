@@ -9,12 +9,13 @@ import {
   List,
   GripVertical,
   ListFilter,
+  Columns3,
   X,
 } from 'lucide-react';
 import { motion, Reorder, useDragControls } from 'framer-motion';
 import { useDataStore } from '../store/dataStore';
 import { useFilteredTransactions } from '../hooks/useComputed';
-import { formatCurrency } from '../utils/format';
+import { formatCurrency, formatDate, formatDateShort, formatDateYear } from '../utils/format';
 import type { TxnFilter } from '../hooks/useComputed';
 import type { Transaction, Account, Category, UserSettings } from '../types';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -29,10 +30,13 @@ import { CategoryFilterPopover } from '@/components/Transactions/CategoryFilterP
 import { AccountFilterPopover } from '@/components/Transactions/AccountFilterPopover';
 import { AmountFilterPopover } from '@/components/Transactions/AmountFilterPopover';
 import { MobileLedgerFilters } from '@/components/Transactions/MobileLedgerFilters';
+import { ResponsiveModal } from '@/components/ui/responsive-modal';
 import { cn } from '@/lib/utils';
 import { LedgerEngine } from '@/lib/ledger';
+import { sortLedgerTransactionsOldestFirst } from '@/lib/ledgerOrdering';
 import TransactionDetailPanel from '@/components/Transactions/TransactionDetailPanel';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { useProgressiveRender } from '@/hooks/useProgressiveRender';
 import { boundDragScroll } from '@/lib/boundedDragScroll';
 import { LedgerExportDialog } from '@/components/Transactions/LedgerExportDialog';
 
@@ -72,6 +76,8 @@ interface TxnRowProps {
   onMove: (id: string, direction: -1 | 1) => void;
   isDragging: boolean;
   isDragged: boolean;
+  optionalColumns?: { category: boolean; account: boolean; balanceAfter: boolean };
+  runningBalance?: number;
 }
 
 function TxnGridRow({
@@ -86,7 +92,10 @@ function TxnGridRow({
   onMove,
   isDragging,
   isDragged,
+  optionalColumns = { category: false, account: false, balanceAfter: false },
+  runningBalance,
 }: TxnRowProps) {
+  const date = new Date(txn.date);
   return (
     <div
       onClick={() => onSelect(txn.id)}
@@ -125,29 +134,16 @@ function TxnGridRow({
       {/* Date — exactly absorbs original left-padding for the drag handle */}
       <div className="pr-3 md:pr-5 py-3 whitespace-nowrap text-muted-foreground shrink-0 w-[60px] md:w-[96px]">
         {/* Desktop */}
-        <span className="hidden md:block text-xs">
-          {new Date(txn.date).toLocaleDateString('en-IN', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-          })}
-        </span>
+        <span className="hidden md:block text-xs">{formatDate(date)}</span>
         {/* Mobile */}
         <div className="md:hidden flex flex-col text-xs">
-          <span>
-            {new Date(txn.date).toLocaleDateString('en-IN', {
-              day: '2-digit',
-              month: 'short',
-            })}
-          </span>
-          <span className="text-[10px] opacity-70">
-            {new Date(txn.date).toLocaleDateString('en-IN', { year: 'numeric' })}
-          </span>
+          <span>{formatDateShort(date)}</span>
+          <span className="text-[10px] opacity-70">{formatDateYear(date)}</span>
         </div>
       </div>
 
       {/* Description — flex-1 so it takes remaining space; min-w-0 allows truncation */}
-      <div className="px-3 md:px-5 py-3 flex-1 min-w-0">
+      <div data-ledger-description-cell className="px-3 md:px-5 py-3 flex-1 min-w-0">
         <div className="flex flex-col w-full min-w-0">
           <div className="flex items-center justify-between gap-2 min-w-0">
             <span
@@ -163,18 +159,35 @@ function TxnGridRow({
             {isSelected && <ChevronRight className="h-3.5 w-3.5 text-primary flex-shrink-0" />}
           </div>
           {/* Mobile: category + account beneath description */}
-          <div className="md:hidden flex items-center gap-1.5 mt-1 text-[10px] text-muted-foreground min-w-0">
-            <span className="truncate max-w-[70px]">
-              {getCategoryName(txn, accounts, categories, t)}
-            </span>
-            <span className="shrink-0 opacity-50">•</span>
-            <span className="truncate max-w-[70px]">{getAccountName(txn, accounts, t)}</span>
+          <div
+            className={cn(
+              'md:hidden items-center gap-1.5 mt-1 text-[10px] text-muted-foreground min-w-0',
+              (!optionalColumns.category || optionalColumns.account) && 'flex',
+              optionalColumns.category && !optionalColumns.account && 'flex'
+            )}
+          >
+            {!optionalColumns.category && (
+              <span className="truncate max-w-[70px]">
+                {getCategoryName(txn, accounts, categories, t)}
+              </span>
+            )}
+            {!optionalColumns.category && !optionalColumns.account && (
+              <span className="shrink-0 opacity-50">•</span>
+            )}
+            {!optionalColumns.account && (
+              <span className="truncate max-w-[70px]">{getAccountName(txn, accounts, t)}</span>
+            )}
           </div>
         </div>
       </div>
 
       {/* Category — desktop only, fixed width */}
-      <div className="hidden md:flex px-3 md:px-5 py-3 items-center gap-1.5 shrink-0 w-[160px]">
+      <div
+        className={cn(
+          'hidden md:flex px-3 md:px-5 py-3 items-center gap-1.5 shrink-0 w-[160px]',
+          optionalColumns.category && 'flex'
+        )}
+      >
         <div
           className={cn(
             'h-1.5 w-1.5 rounded-full shrink-0',
@@ -191,9 +204,19 @@ function TxnGridRow({
       </div>
 
       {/* Account — desktop only, fixed width */}
-      <div className="hidden md:block px-3 md:px-5 py-3 text-muted-foreground text-xs truncate shrink-0 w-[140px]">
+      <div
+        className={cn(
+          'hidden md:block px-3 md:px-5 py-3 text-muted-foreground text-xs truncate shrink-0 w-[140px]',
+          optionalColumns.account && 'block'
+        )}
+      >
         {getAccountName(txn, accounts, t)}
       </div>
+      {optionalColumns.balanceAfter && (
+        <div className="px-3 md:px-5 py-3 text-right mono text-xs truncate shrink-0 w-[140px]">
+          {formatCurrency(runningBalance ?? 0, settings)}
+        </div>
+      )}
 
       {/* Amount — fixed width, right-aligned */}
       <div
@@ -226,6 +249,8 @@ function DateGroup({
   t,
   onSelect,
   onCommitOrder,
+  optionalColumns,
+  runningBalances,
 }: {
   items: Transaction[];
   selectedTxnId: string | null;
@@ -235,6 +260,8 @@ function DateGroup({
   t: (key: string) => string;
   onSelect: (id: string | null) => void;
   onCommitOrder: (ids: string[]) => void;
+  optionalColumns: { category: boolean; account: boolean; balanceAfter: boolean };
+  runningBalances: Map<string, number>;
 }) {
   const [localIds, setLocalIds] = useState(() => items.map(t => t.id));
   const isDraggingRef = React.useRef(false);
@@ -250,7 +277,7 @@ function DateGroup({
 
   // Sync if external store changes, but ONLY if the store's data actually changed from what we last saw.
   // This completely insulates the local drag state from React re-render cycles.
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const incomingIds = items.map(t => t.id).join(',');
     if (incomingIds !== lastStoreIdsRef.current) {
       setLocalIds(items.map(t => t.id));
@@ -330,9 +357,12 @@ function DateGroup({
             isDragging={draggedId !== null}
             isDragged={draggedId === txn.id}
             isSelected={selectedTxnId === txn.id}
+            isMobile={isMobile}
             accounts={accounts}
             categories={categories}
             settings={settings}
+            optionalColumns={optionalColumns}
+            runningBalance={runningBalances.get(txn.id)}
             t={t}
             onDragStart={() => startDrag(txn.id)}
             onDragEnd={handleDragEnd}
@@ -351,6 +381,7 @@ function LedgerReorderRow({
   isDragging,
   isDragged,
   isSelected,
+  isMobile,
   accounts,
   categories,
   settings,
@@ -359,8 +390,11 @@ function LedgerReorderRow({
   onDragEnd,
   onMove,
   onSelect,
+  optionalColumns,
+  runningBalance,
 }: Omit<TxnRowProps, 'onHandlePointerDown'> & {
   groupRef: React.RefObject<HTMLDivElement | null>;
+  isMobile: boolean;
   onDragStart: () => void;
   onDragEnd: () => void;
 }) {
@@ -374,8 +408,10 @@ function LedgerReorderRow({
 
   return (
     <Reorder.Item
+      data-ledger-row={txn.id}
       value={txn.id}
       as="div"
+      layout={isMobile ? 'position' : true}
       dragListener={false}
       dragControls={controls}
       dragConstraints={groupRef}
@@ -397,10 +433,26 @@ function LedgerReorderRow({
         onMove={onMove}
         isDragging={isDragging}
         isDragged={isDragged}
+        optionalColumns={optionalColumns}
+        runningBalance={runningBalance}
         onHandlePointerDown={handlePointerDown}
       />
     </Reorder.Item>
   );
+}
+
+const MemoDateGroup = React.memo(DateGroup);
+
+function LedgerDateGroups({
+  groups,
+  ...groupProps
+}: Omit<React.ComponentProps<typeof DateGroup>, 'items'> & {
+  groups: { date: string; items: Transaction[] }[];
+}) {
+  const visibleGroups = useProgressiveRender(groups.length, 6);
+  return groups
+    .slice(0, visibleGroups)
+    .map(({ date, items }) => <MemoDateGroup key={date} items={items} {...groupProps} />);
 }
 
 // ── Page ───────────────────────────────────────────────────────────────────
@@ -414,8 +466,15 @@ export default function Transactions() {
   const [datePeriod, setDatePeriod] = useState<'day' | 'week' | 'month' | 'year' | 'custom'>('day');
   const [dateCalendarMonth, setDateCalendarMonth] = useState(new Date());
   const [selectedTxnId, setSelectedTxnId] = useState<string | null>(null);
-  const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [exportDialogOpen, setExportDialogOpen] = useState<boolean | null>(null);
   const [typeFilterOpen, setTypeFilterOpen] = useState(false);
+  const [columnsOpen, setColumnsOpen] = useState(false);
+  const [columnSheetOpen, setColumnSheetOpen] = useState(false);
+  const [optionalColumns, setOptionalColumns] = useState({
+    category: false,
+    account: false,
+    balanceAfter: false,
+  });
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const mobileSearchRef = useRef<HTMLInputElement>(null);
   const mobileSearchContainerRef = useRef<HTMLDivElement>(null);
@@ -440,14 +499,46 @@ export default function Transactions() {
   ] as const;
   const selectedTypes = filter.uiTypes ?? typeFilterOptions.map(option => option.value);
   const typeFilterSummary =
-    selectedTypes.length === typeFilterOptions.length
+    selectedTypes.length === 0 || selectedTypes.length === typeFilterOptions.length
       ? t('ledger.allTypes')
-      : selectedTypes.length === 0
-        ? t('ledger.noTypesSelected')
-        : selectedTypes.length === 1
-          ? typeFilterOptions.find(option => option.value === selectedTypes[0])?.label ||
-            t('ledger.noTypesSelected')
-          : t('ledger.selectedTypeCount', { count: selectedTypes.length });
+      : selectedTypes.length === 1
+        ? typeFilterOptions.find(option => option.value === selectedTypes[0])?.label ||
+          t('ledger.allTypes')
+        : t('ledger.selectedTypeCount', { count: selectedTypes.length });
+  const typeFilterActive =
+    selectedTypes.length > 0 && selectedTypes.length < typeFilterOptions.length;
+  const selectedAccountId = filter.accountIds?.length === 1 ? filter.accountIds[0] : null;
+  const runningBalances = useMemo(() => {
+    if (!optionalColumns.balanceAfter || !selectedAccountId) return new Map<string, number>();
+    const accountTransactions = transactions.filter(
+      txn => !txn.isDeleted && txn.entries.some(entry => entry.accountId === selectedAccountId)
+    );
+    const ordered = sortLedgerTransactionsOldestFirst(accountTransactions);
+    let balance = accounts.find(account => account.id === selectedAccountId)?.initialBalance ?? 0;
+    const values = new Map<string, number>();
+    for (const txn of ordered) {
+      for (const entry of txn.entries) {
+        if (entry.accountId !== selectedAccountId) continue;
+        const account = accounts.find(item => item.id === selectedAccountId);
+        const impact =
+          account?.type === 'Liability'
+            ? entry.type === 'CREDIT'
+              ? entry.amount
+              : -entry.amount
+            : entry.type === 'DEBIT'
+              ? entry.amount
+              : -entry.amount;
+        balance += impact;
+      }
+      values.set(txn.id, balance);
+    }
+    return values;
+  }, [accounts, optionalColumns.balanceAfter, selectedAccountId, transactions]);
+  const toggleColumn = (key: keyof typeof optionalColumns) =>
+    setOptionalColumns(columns => ({ ...columns, [key]: !columns[key] }));
+  const resetColumns = () =>
+    setOptionalColumns({ category: false, account: false, balanceAfter: false });
+  const hasCustomColumns = Object.values(optionalColumns).some(Boolean);
 
   const toggleType = (value: (typeof typeFilterOptions)[number]['value'], checked: boolean) => {
     const next = new Set(selectedTypes);
@@ -456,12 +547,20 @@ export default function Transactions() {
     updateFilter({ uiTypes: [...next] });
   };
 
-  const txns = useFilteredTransactions(filter);
   const filterWithoutAmount = useMemo(
     () => ({ ...filter, minAmount: undefined, maxAmount: undefined }),
     [filter]
   );
   const amountContextTransactions = useFilteredTransactions(filterWithoutAmount);
+  const { minAmount, maxAmount } = filter;
+  const txns = useMemo(() => {
+    if (minAmount === undefined && maxAmount === undefined) return amountContextTransactions;
+    return amountContextTransactions.filter(
+      transaction =>
+        (minAmount === undefined || transaction.amount >= minAmount) &&
+        (maxAmount === undefined || transaction.amount <= maxAmount)
+    );
+  }, [amountContextTransactions, minAmount, maxAmount]);
   const amountBounds = useMemo(() => {
     let min = Infinity;
     let max = -Infinity;
@@ -639,7 +738,7 @@ export default function Transactions() {
                 </Button>
                 <Input
                   ref={mobileSearchRef}
-                  placeholder={t('ledger.searchDescription')}
+                  placeholder={t('common.search')}
                   aria-label={t('ledger.searchDescription')}
                   tabIndex={mobileSearchOpen ? 0 : -1}
                   className={cn(
@@ -684,8 +783,83 @@ export default function Transactions() {
                   updateFilter({ categoryIds: ids.length ? ids : undefined })
                 }
                 onTypeChange={toggleType}
+                onClear={() => setFilter({})}
+                onOpenChange={isOpen => {
+                  if (isOpen) setMobileSearchOpen(false);
+                }}
                 t={t}
               />
+
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Columns"
+                title="Columns"
+                className="relative h-10 w-10 md:hidden"
+                onClick={() => setColumnSheetOpen(true)}
+              >
+                <Columns3 className="h-4 w-4" />
+                {hasCustomColumns && (
+                  <span
+                    aria-hidden="true"
+                    data-testid="columns-active-indicator"
+                    className="absolute right-1 top-1 size-1.5 rounded-full bg-destructive ring-2 ring-background"
+                  />
+                )}
+              </Button>
+              <ResponsiveModal
+                open={columnSheetOpen}
+                onOpenChange={setColumnSheetOpen}
+                title="Columns"
+                overlayClassName="bg-black/45 backdrop-blur-sm"
+                className="max-h-[calc(var(--app-viewport-height)-7rem)] sm:max-w-sm"
+              >
+                <div role="group" aria-label="Columns" className="space-y-1 px-5 pb-5">
+                  {[
+                    { key: 'date', label: 'Date', fixed: true },
+                    { key: 'description', label: 'Description', fixed: true },
+                    { key: 'category', label: 'Category', fixed: false },
+                    { key: 'account', label: 'Account', fixed: false },
+                    { key: 'amount', label: 'Amount', fixed: true },
+                    { key: 'balanceAfter', label: 'Balance', fixed: false },
+                  ].map(({ key, label, fixed }) => (
+                    <label
+                      key={key}
+                      className={cn(
+                        'flex min-h-10 items-center gap-3 rounded-md px-2 text-sm',
+                        fixed ? 'cursor-not-allowed opacity-70' : 'hover:bg-accent'
+                      )}
+                    >
+                      <Checkbox
+                        checked={
+                          fixed ? true : optionalColumns[key as keyof typeof optionalColumns]
+                        }
+                        disabled={fixed || (key === 'balanceAfter' && !selectedAccountId)}
+                        onCheckedChange={() => toggleColumn(key as keyof typeof optionalColumns)}
+                      />
+                      {label}
+                      {key === 'balanceAfter' && !selectedAccountId && (
+                        <span className="ml-auto text-xs text-muted-foreground">
+                          Select one account
+                        </span>
+                      )}
+                    </label>
+                  ))}
+                  <div className="flex justify-end border-t border-border px-2 pt-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label="Reset columns"
+                      disabled={!hasCustomColumns}
+                      onClick={resetColumns}
+                    >
+                      Reset
+                    </Button>
+                  </div>
+                </div>
+              </ResponsiveModal>
 
               <Popover
                 open={typeFilterOpen}
@@ -697,9 +871,7 @@ export default function Transactions() {
                 <PopoverTrigger asChild>
                   <Button
                     type="button"
-                    variant={
-                      selectedTypes.length !== typeFilterOptions.length ? 'secondary' : 'ghost'
-                    }
+                    variant={typeFilterActive ? 'secondary' : 'ghost'}
                     size="icon"
                     aria-label={t('ledger.filterByType')}
                     aria-expanded={typeFilterOpen}
@@ -707,8 +879,7 @@ export default function Transactions() {
                     className={cn(
                       'hidden h-10 w-10 shrink-0 justify-center border-0 bg-transparent px-2 shadow-none transition-[width] duration-150 hover:bg-accent md:flex md:h-9 md:w-[120px] md:justify-between md:border md:border-input md:bg-background md:px-3 md:shadow-sm md:hover:bg-accent/50 md:duration-200',
                       typeFilterOpen && 'w-36 opacity-0 md:opacity-0',
-                      selectedTypes.length !== typeFilterOptions.length &&
-                        'bg-secondary md:bg-background'
+                      typeFilterActive && 'bg-secondary md:bg-background'
                     )}
                   >
                     <ListFilter className="h-4 w-4 md:hidden" />
@@ -759,6 +930,74 @@ export default function Transactions() {
                 </PopoverContent>
               </Popover>
 
+              <Popover open={columnsOpen} onOpenChange={setColumnsOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    aria-label="Columns"
+                    className="relative hidden h-9 w-[120px] justify-between border border-input bg-background px-3 text-xs shadow-sm md:flex"
+                  >
+                    Columns
+                    <ChevronDown className="h-4 w-4 opacity-50" />
+                    {hasCustomColumns && (
+                      <span
+                        aria-hidden="true"
+                        data-testid="columns-active-indicator"
+                        className="absolute right-1 top-1 size-1.5 rounded-full bg-destructive ring-2 ring-background"
+                      />
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" sideOffset={-36} className="w-[210px] p-1">
+                  {[
+                    ['date', 'Date'],
+                    ['description', 'Description'],
+                    ['category', 'Category'],
+                    ['account', 'Account'],
+                    ['amount', 'Amount'],
+                    ['balanceAfter', 'Balance'],
+                  ].map(([key, label]) => {
+                    const fixedColumn = key !== 'balanceAfter';
+                    return (
+                      <label
+                        key={key}
+                        className={cn(
+                          'flex h-9 items-center gap-2 rounded-md px-2 text-xs',
+                          fixedColumn
+                            ? 'cursor-not-allowed opacity-70'
+                            : 'cursor-pointer hover:bg-accent'
+                        )}
+                      >
+                        <Checkbox
+                          checked={fixedColumn || optionalColumns.balanceAfter}
+                          disabled={fixedColumn || !selectedAccountId}
+                          onCheckedChange={() => toggleColumn('balanceAfter')}
+                        />
+                        {label}
+                      </label>
+                    );
+                  })}
+                  {!selectedAccountId && (
+                    <div className="px-2 py-1 text-xs text-muted-foreground">
+                      Select one account for balances
+                    </div>
+                  )}
+                  <div className="mt-1 flex justify-end border-t border-border px-2 pt-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label="Reset columns"
+                      disabled={!hasCustomColumns}
+                      onClick={resetColumns}
+                    >
+                      Reset
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
+
               <Button
                 variant="outline"
                 size="sm"
@@ -777,11 +1016,38 @@ export default function Transactions() {
         {/* Results */}
         <div className="flex-1 flex flex-col pt-4 min-h-0 px-4 md:px-8 pb-4 md:pb-8 [@media(max-height:500px)]:pt-2 [@media(max-height:500px)]:pb-2">
           <div className="flex-1 rounded-xl border border-border bg-card shadow-sm w-full overflow-hidden flex flex-col min-h-0 relative">
-            <div className="w-full h-full overflow-x-auto flex flex-col custom-scrollbar">
-              <div className="w-full md:min-w-[800px] flex flex-col h-full">
+            <div
+              data-ledger-scroll-frame
+              className={cn(
+                'w-full h-full flex flex-col custom-scrollbar',
+                optionalColumns.category || optionalColumns.account || optionalColumns.balanceAfter
+                  ? 'overflow-x-auto touch-pan-x'
+                  : 'overflow-x-clip touch-pan-y md:overflow-x-auto md:touch-auto'
+              )}
+            >
+              <div
+                className={cn(
+                  'w-full flex flex-col h-full',
+                  optionalColumns.category ||
+                    optionalColumns.account ||
+                    optionalColumns.balanceAfter
+                    ? 'min-w-[calc(100%_+_var(--ledger-extra-columns-width))] md:min-w-[980px]'
+                    : 'md:min-w-[800px]'
+                )}
+                style={
+                  {
+                    '--ledger-extra-columns-width': `${
+                      (optionalColumns.category ? 160 : 0) +
+                      (optionalColumns.account ? 140 : 0) +
+                      (optionalColumns.balanceAfter ? 140 : 0)
+                    }px`,
+                  } as React.CSSProperties
+                }
+              >
                 {/* ── Sticky Column Header ── */}
                 <div
-                  className="w-full overflow-y-scroll custom-scrollbar bg-accent/50 backdrop-blur-md shadow-sm border-b border-border z-10 sticky top-0"
+                  data-ledger-column-header
+                  className="w-full overflow-y-hidden bg-accent/50 backdrop-blur-md shadow-sm border-b border-border z-10 sticky top-0"
                   style={{ scrollbarGutter: 'stable' }}
                 >
                   <div className="pl-[6px] flex items-center text-muted-foreground uppercase text-[10px] font-bold tracking-wider">
@@ -803,9 +1069,18 @@ export default function Transactions() {
                             size="icon-xs"
                             aria-label={t('ledger.filterByDate')}
                             title={t('ledger.filterByDate')}
-                            className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                            className="relative h-7 w-7 text-muted-foreground hover:text-foreground"
                           >
                             <ListFilter className="h-3 w-3" />
+                            {(filter.dates?.length ||
+                              filter.months?.length ||
+                              filter.years?.length ||
+                              hasCustomRangeValues) && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute right-1 top-1 size-1.5 rounded-full bg-destructive ring-2 ring-background"
+                              />
+                            )}
                           </Button>
                         </PopoverTrigger>
                         <PopoverContent
@@ -1183,7 +1458,12 @@ export default function Transactions() {
                     <div className="px-3 md:px-5 py-3 flex-1 min-w-0">
                       {t('common.description')}
                     </div>
-                    <div className="hidden md:flex items-center gap-1 px-3 md:px-5 py-3 shrink-0 w-[160px]">
+                    <div
+                      className={cn(
+                        'hidden md:flex items-center gap-1 px-3 md:px-5 py-3 shrink-0 w-[160px]',
+                        optionalColumns.category && 'flex'
+                      )}
+                    >
                       <span>{t('common.categories')}</span>
                       <CategoryFilterPopover
                         categories={categories}
@@ -1194,7 +1474,12 @@ export default function Transactions() {
                         t={t}
                       />
                     </div>
-                    <div className="hidden md:flex items-center gap-1 px-3 md:px-5 py-3 shrink-0 w-[140px]">
+                    <div
+                      className={cn(
+                        'hidden md:flex items-center gap-1 px-3 md:px-5 py-3 shrink-0 w-[140px]',
+                        optionalColumns.account && 'flex'
+                      )}
+                    >
                       <span>{t('common.accounts')}</span>
                       <AccountFilterPopover
                         accounts={accounts}
@@ -1203,6 +1488,9 @@ export default function Transactions() {
                         t={t}
                       />
                     </div>
+                    {optionalColumns.balanceAfter && (
+                      <div className="px-3 py-3 shrink-0 w-[140px] text-right">Balance</div>
+                    )}
                     <div className="flex items-center justify-end gap-1 px-3 md:px-5 py-3 text-right shrink-0 w-[110px] md:w-[140px]">
                       <span>{t('common.amount')}</span>
                       <AmountFilterPopover
@@ -1241,19 +1529,18 @@ export default function Transactions() {
                       {t('ledger.noFilteredTransactions')}
                     </p>
                   ) : (
-                    groupedByDate.map(({ date, items }) => (
-                      <DateGroup
-                        key={date}
-                        items={items}
-                        selectedTxnId={selectedTxnId}
-                        accounts={accounts}
-                        categories={categories}
-                        settings={settings}
-                        t={t}
-                        onSelect={setSelectedTxnId}
-                        onCommitOrder={reorderTransactions}
-                      />
-                    ))
+                    <LedgerDateGroups
+                      groups={groupedByDate}
+                      selectedTxnId={selectedTxnId}
+                      accounts={accounts}
+                      categories={categories}
+                      settings={settings}
+                      optionalColumns={optionalColumns}
+                      runningBalances={runningBalances}
+                      t={t}
+                      onSelect={setSelectedTxnId}
+                      onCommitOrder={reorderTransactions}
+                    />
                   )}
                 </div>
               </div>
@@ -1263,14 +1550,25 @@ export default function Transactions() {
       </div>
 
       {/* Slide-in Detail Panel */}
-      <LedgerExportDialog
-        open={exportDialogOpen}
-        onOpenChange={setExportDialogOpen}
-        transactions={transactions}
-        accounts={accounts}
-        categories={categories}
-        settings={settings}
-      />
+      {exportDialogOpen !== null && (
+        <LedgerExportDialog
+          open={exportDialogOpen}
+          onOpenChange={setExportDialogOpen}
+          transactions={transactions}
+          accounts={accounts}
+          categories={categories}
+          settings={settings}
+        />
+      )}
+      {selectedTxn && (
+        <button
+          type="button"
+          aria-label={t('common.close')}
+          data-testid="ledger-detail-backdrop"
+          className="fixed inset-0 z-40 bg-black/45 backdrop-blur-sm motion-safe:animate-in motion-safe:fade-in-0 motion-reduce:animate-none"
+          onClick={() => setSelectedTxnId(null)}
+        />
+      )}
       <TransactionDetailPanel
         transaction={selectedTxn}
         onClose={() => setSelectedTxnId(null)}
