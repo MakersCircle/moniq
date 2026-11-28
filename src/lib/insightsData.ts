@@ -253,16 +253,6 @@ export function buildInsightsCategoryBarData(
   const overflow = hasOther ? sorted.slice(capacity - 1) : [];
   const series: InsightsCategoryBarSeries[] = [];
   const rows: InsightsCategoryBarRow[] = [];
-  const colors = [
-    '#a78bfa',
-    '#22d3ee',
-    '#f59e0b',
-    '#fb7185',
-    '#34d399',
-    '#60a5fa',
-    '#f472b6',
-    '#facc15',
-  ];
 
   const addRow = (
     label: string,
@@ -271,15 +261,15 @@ export function buildInsightsCategoryBarData(
     details: { label: string; amount: number }[],
     isOther: boolean
   ) => {
-    const rowIndex = rows.length;
     const row: InsightsCategoryBarRow = { label, group, amount, isOther, details };
     details.forEach((detail, detailIndex) => {
       const key = `segment-${series.length}`;
       row[key] = detail.amount;
+      const saturation = 1 - 0.7 * (detailIndex / Math.max(1, details.length - 1));
       series.push({
         key,
         label: detail.label,
-        color: colors[(rowIndex + detailIndex) % colors.length],
+        color: `hsl(from var(--color-primary) h calc(s * ${saturation}) l)`,
       });
     });
     rows.push(row);

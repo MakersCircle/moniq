@@ -103,6 +103,9 @@ describe('Insights category spending data', () => {
     ]);
     expect(chart.rows[2].amount).toBe(210);
     expect(new Set(chart.series.map(series => series.color)).size).toBeGreaterThan(2);
+    for (const segment of chart.series) {
+      expect(segment.color).toMatch(/^hsl\(from var\(--color-primary\) h calc\(s \* [\d.]+\) l\)$/);
+    }
     for (const row of chart.rows) {
       const activeSegments = chart.series.filter(series => Number(row[series.key]) > 0);
       expect(activeSegments.length).toBeGreaterThan(0);
