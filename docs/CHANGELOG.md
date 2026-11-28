@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-11-29
+
+### Changed
 - **Ledger Transaction Details**: Dim and blur the Ledger behind the row detail panel so it has the same backdrop treatment as the Columns and Filters sheets.
 - **Ledger Columns**: Mark optional columns with a red dot on mobile and desktop. Add Reset in both column menus to restore the default layout; keep the mobile Description width unchanged as separate columns are added.
 - **Insights Category Spending**: Replace the donut breakdown with the EvilCharts ECharts stacked bar chart. Show the active range in the page selector and simplify the chart heading. Show as many category bars as fit, use the primary theme hue with saturation decreasing from the bottom to the top of each stack, align every bar to zero, and add gaps only between visible rounded segments, angle and shorten dense labels, and combine overflow categories in an Other bar with every category amount in the tooltip.
@@ -50,7 +53,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mobile Ledger Filtering**: Add one mobile filter menu for transaction type, account, and category so filters remain available when their table columns are hidden.
 
 ### Testing
-- **Top Bar Search Coverage**: Check clearing with mouse clicks and touch taps, and confirm focus returns to the search field.
 - **Mobile Transaction Amount Coverage**: Verify the primary amount stays 48 px and date, note, and split-amount controls remain at least 16 px on phone viewports.
 - **Mobile Ledger Filter Coverage**: Verify the shared phone menu can combine account, type, and category selections to filter Ledger rows.
 
@@ -75,7 +77,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Ledger Date Filtering**: Keep table headings visible for empty results, stabilize custom calendar placement, and improve date-range preview, entry, and selection spacing.
 
 ### Testing
-- **Top Bar Search Coverage**: Check clearing with mouse clicks and touch taps, and confirm focus returns to the search field.
 - **Mobile Recently Deleted Coverage**: Check all four trash sections at phone width, including visible restore actions, selected tabs within the viewport, and no page-level horizontal overflow.
 - **Mobile Settings Navigation Coverage**: Verify a middle Settings section centers after navigation and the first and last sections clamp to the strip edges on a narrow phone viewport.
 - **Mobile Settings Profile Coverage**: Verify profile name/email and Sign Out stay visible and do not overlap on phone portrait and landscape layouts.
