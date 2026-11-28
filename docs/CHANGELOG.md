@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Daily Cashflow Heatmap**: Add a responsive year-at-a-glance calendar to Insights with months across the top, weekdays down the side, and weeks in columns. Its year selector is independent of the page date range. Shade each day red-to-green by net cashflow; hovering, focusing, or tapping reveals daily income and spending totals. Exclude transfers and deleted transactions, contain horizontal scrolling within the calendar on phone widths, and position the current year view so today is visible.
 
 ### Fixed
+- **Mobile Ledger Filter Accessibility**: Give the mobile type-filter checkbox group the same accessible label as the desktop control.
+- **Touch Select Targets**: Keep transaction selectors and their options at 44 px on coarse-pointer devices even when landscape viewport width crosses the compact desktop breakpoint.
 - **Browser Tab Title**: Show the concise app name, Moniq, in the browser tab.
 - **Ledger Header Scrollbar**: Keep the sticky column header's row-alignment gutter without revealing an unnecessary scrollbar on hover.
 - **Ledger Transaction Order**: Show transactions newest first by date and by their saved order within each date, while keeping drag reordering intact.
@@ -33,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mobile Transaction Selects**: Increase the payment method, category, and subcategory controls and option rows to 44 px on mobile for easier tapping; retain compact desktop sizing.
 
 ### Testing
+- **Top Bar Search Coverage**: Check clearing with mouse clicks and touch taps, and confirm focus returns to the search field.
+- **Ledger Date and Toolbar Coverage**: Navigate to the following month when the week-hover regression target crosses a calendar boundary, and include the mobile Columns control when checking toolbar icon spacing.
 - **Ledger Header Scrollbar Coverage**: Verify the sticky header reserves its stable gutter while the transaction list remains vertically scrollable, across desktop and mobile viewports.
 - **Ledger Transaction Order Coverage**: Verify descending date and within-day order, persisted drag reordering, and same-day phone list behavior.
 - **Mobile Ledger Scrolling Coverage**: Verify phone Ledger gestures are constrained to vertical panning and the document has no horizontal overflow.
@@ -46,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mobile Ledger Filtering**: Add one mobile filter menu for transaction type, account, and category so filters remain available when their table columns are hidden.
 
 ### Testing
+- **Top Bar Search Coverage**: Check clearing with mouse clicks and touch taps, and confirm focus returns to the search field.
 - **Mobile Transaction Amount Coverage**: Verify the primary amount stays 48 px and date, note, and split-amount controls remain at least 16 px on phone viewports.
 - **Mobile Ledger Filter Coverage**: Verify the shared phone menu can combine account, type, and category selections to filter Ledger rows.
 
@@ -70,6 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Ledger Date Filtering**: Keep table headings visible for empty results, stabilize custom calendar placement, and improve date-range preview, entry, and selection spacing.
 
 ### Testing
+- **Top Bar Search Coverage**: Check clearing with mouse clicks and touch taps, and confirm focus returns to the search field.
 - **Mobile Recently Deleted Coverage**: Check all four trash sections at phone width, including visible restore actions, selected tabs within the viewport, and no page-level horizontal overflow.
 - **Mobile Settings Navigation Coverage**: Verify a middle Settings section centers after navigation and the first and last sections clamp to the strip edges on a narrow phone viewport.
 - **Mobile Settings Profile Coverage**: Verify profile name/email and Sign Out stay visible and do not overlap on phone portrait and landscape layouts.
