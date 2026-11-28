@@ -177,7 +177,7 @@ export function MobileLedgerFilters({
           {renderSection(
             'type',
             t('common.type'),
-            <fieldset role="group" aria-label={t('common.type')} className="space-y-1 px-1">
+            <fieldset role="group" aria-label={t('ledger.filterByType')} className="space-y-1 px-1">
               {typeOptions.map(option => (
                 <label
                   key={option.value}

@@ -126,7 +126,19 @@ test('LEDGER-03: day, week, month, and year filters select multiple periods', as
   await expect(filter.getByText('1 weeks selected')).toBeVisible();
   await expect(page.getByText('Filter previous week', { exact: true })).toHaveCount(0);
   await filter.getByRole('button', { name: calendarLabel(dates.previousWeek) }).click();
+  await expect(filter.getByRole('button', { name: calendarLabel(dates.today) })).toHaveClass(
+    /bg-primary\/25/
+  );
+  await expect(filter.getByRole('button', { name: calendarLabel(dates.previousWeek) })).toHaveClass(
+    /bg-primary\/25/
+  );
   const unselectedWeekDay = addDays(dates.today, 8);
+  const crossedMonthBoundary =
+    unselectedWeekDay.getMonth() !== dates.today.getMonth() ||
+    unselectedWeekDay.getFullYear() !== dates.today.getFullYear();
+  if (crossedMonthBoundary) {
+    await filter.getByRole('button', { name: 'Go to the Next Month' }).click();
+  }
   const hoveredWeekButton = filter.getByRole('button', {
     name: calendarLabel(unselectedWeekDay),
   });
@@ -143,13 +155,9 @@ test('LEDGER-03: day, week, month, and year filters select multiple periods', as
       )
       .toBe('rgb(39, 39, 42)');
   }
-  await expect(filter.getByRole('button', { name: calendarLabel(dates.today) })).toHaveClass(
-    /bg-primary\/25/
-  );
-  await expect(filter.getByRole('button', { name: calendarLabel(dates.previousWeek) })).toHaveClass(
-    /bg-primary\/25/
-  );
-
+  if (crossedMonthBoundary) {
+    await filter.getByRole('button', { name: 'Go to the Previous Month' }).click();
+  }
   await filter.getByRole('button', { name: 'Month', exact: true }).click();
   const currentMonth = dates.today.toLocaleDateString('en-IN', { month: 'long' });
   const otherMonth = dates.otherMonth.toLocaleDateString('en-IN', { month: 'long' });

@@ -352,8 +352,9 @@ export default function TransactionForm({
 
   const inputClasses = 'h-9 bg-muted/40 border-transparent focus:border-primary/30 transition-all';
   const selectTriggerClasses =
-    'h-11 bg-muted/40 border-transparent text-base focus:border-primary/30 transition-all sm:h-9 sm:text-sm';
-  const selectItemClasses = 'min-h-11 text-base sm:min-h-0 sm:text-sm';
+    'h-11 bg-muted/40 border-transparent text-base focus:border-primary/30 transition-all sm:h-9 sm:text-sm [@media(hover:none)_and_(pointer:coarse)]:h-11 [@media(hover:none)_and_(pointer:coarse)]:text-base';
+  const selectItemClasses =
+    'min-h-11 text-base sm:min-h-0 sm:text-sm [@media(hover:none)_and_(pointer:coarse)]:min-h-11 [@media(hover:none)_and_(pointer:coarse)]:text-base';
 
   return (
     <form

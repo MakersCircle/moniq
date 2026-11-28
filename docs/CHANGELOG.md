@@ -9,9 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-11-29
+
+### Changed
 - **Ledger Transaction Details**: Dim and blur the Ledger behind the row detail panel so it has the same backdrop treatment as the Columns and Filters sheets.
 - **Ledger Columns**: Mark optional columns with a red dot on mobile and desktop. Add Reset in both column menus to restore the default layout; keep the mobile Description width unchanged as separate columns are added.
-- **Insights Category Spending**: Replace the donut breakdown with the EvilCharts ECharts stacked bar chart. Show the active range in the page selector and simplify the chart heading. Show as many category bars as fit, align every bar to zero, and add gaps only between visible rounded segments, angle and shorten dense labels, and combine overflow categories in an Other bar with every category amount in the tooltip.
+- **Insights Category Spending**: Replace the donut breakdown with the EvilCharts ECharts stacked bar chart. Show the active range in the page selector and simplify the chart heading. Show as many category bars as fit, use the primary theme hue with saturation decreasing from the bottom to the top of each stack, align every bar to zero, and add gaps only between visible rounded segments, angle and shorten dense labels, and combine overflow categories in an Other bar with every category amount in the tooltip.
 - **Insights Layout**: Keep the title and date selector visible while scrolling, and show them while the charts load. Load Insights chart code in the background after the workspace opens. Show Spending by Category and Spending Pace first, then Money Flow, then Income vs Expenses alongside Savings and Investments, and finally Daily Cash Flow. Render the rows in that order in separate batches. Reserve scrollbar space so the page keeps its width as charts appear. Reuse date and currency formatters when drawing the cashflow calendar. Remove the separate Expense Trend chart. Show Income vs Expenses as an EvilCharts ECharts area chart in a responsive half-width card beside Savings and Investments on desktop and stacked at full width on phones; include a rolling 12 months with quiet months, independent of the page date filter.
 - **Ledger Performance**: Load the Ledger page in the background after the workspace opens. Sort matching transactions once and defer report preparation until the export dialog opens. Render recent date groups first and add older groups in batches. Reuse date and amount formatters across rows.
 
@@ -21,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Daily Cashflow Heatmap**: Add a responsive year-at-a-glance calendar to Insights with months across the top, weekdays down the side, and weeks in columns. Its year selector is independent of the page date range. Shade each day red-to-green by net cashflow; hovering, focusing, or tapping reveals daily income and spending totals. Exclude transfers and deleted transactions, contain horizontal scrolling within the calendar on phone widths, and position the current year view so today is visible.
 
 ### Fixed
+- **Mobile Ledger Filter Accessibility**: Give the mobile type-filter checkbox group the same accessible label as the desktop control.
+- **Touch Select Targets**: Keep transaction selectors and their options at 44 px on coarse-pointer devices even when landscape viewport width crosses the compact desktop breakpoint.
 - **Browser Tab Title**: Show the concise app name, Moniq, in the browser tab.
 - **Ledger Header Scrollbar**: Keep the sticky column header's row-alignment gutter without revealing an unnecessary scrollbar on hover.
 - **Ledger Transaction Order**: Show transactions newest first by date and by their saved order within each date, while keeping drag reordering intact.
@@ -33,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mobile Transaction Selects**: Increase the payment method, category, and subcategory controls and option rows to 44 px on mobile for easier tapping; retain compact desktop sizing.
 
 ### Testing
+- **Top Bar Search Coverage**: Check clearing with mouse clicks and touch taps, and confirm focus returns to the search field.
+- **Ledger Date and Toolbar Coverage**: Navigate to the following month when the week-hover regression target crosses a calendar boundary, and include the mobile Columns control when checking toolbar icon spacing.
 - **Ledger Header Scrollbar Coverage**: Verify the sticky header reserves its stable gutter while the transaction list remains vertically scrollable, across desktop and mobile viewports.
 - **Ledger Transaction Order Coverage**: Verify descending date and within-day order, persisted drag reordering, and same-day phone list behavior.
 - **Mobile Ledger Scrolling Coverage**: Verify phone Ledger gestures are constrained to vertical panning and the document has no horizontal overflow.

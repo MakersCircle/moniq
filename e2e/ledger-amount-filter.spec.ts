@@ -189,15 +189,19 @@ test('LEDGER-14: ledger toolbar adapts type filter to desktop and mobile', async
     await expect(typeFilter).toHaveJSProperty('clientWidth', 40);
     await expect(searchIcon).toHaveJSProperty('clientWidth', 40);
     await expect(exportButton).toHaveJSProperty('clientWidth', 40);
+    const columnsButton = page.getByRole('button', { name: 'Columns' });
+    await expect(columnsButton).toHaveJSProperty('clientWidth', 40);
     await expect(typeFilter).toHaveJSProperty('innerText', '');
     await expect(exportButton.getByText('Export PDF', { exact: true })).toBeHidden();
     const searchGlyph = await searchIcon.locator('svg').boundingBox();
     const typeGlyph = await typeFilter.locator('svg').first().boundingBox();
+    const columnsGlyph = await columnsButton.locator('svg').boundingBox();
     const exportGlyph = await exportButton.locator('svg').boundingBox();
-    if (!searchGlyph || !typeGlyph || !exportGlyph)
+    if (!searchGlyph || !typeGlyph || !columnsGlyph || !exportGlyph)
       throw new Error('Toolbar icons are not visible');
     expect(typeGlyph.x - searchGlyph.x - searchGlyph.width).toBeLessThanOrEqual(26);
-    expect(exportGlyph.x - typeGlyph.x - typeGlyph.width).toBeLessThanOrEqual(26);
+    expect(columnsGlyph.x - typeGlyph.x - typeGlyph.width).toBeLessThanOrEqual(26);
+    expect(exportGlyph.x - columnsGlyph.x - columnsGlyph.width).toBeLessThanOrEqual(26);
     const headingBox = await ledgerHeading.boundingBox();
     const searchBox = await searchIcon.boundingBox();
     if (!headingBox || !searchBox)
@@ -250,15 +254,24 @@ test('LEDGER-14: ledger toolbar adapts type filter to desktop and mobile', async
   }
 });
 
-test('NAV-04: top bar search text can be cleared', async ({ demoPage: page }) => {
-  const search = page.getByPlaceholder('Search... (/)');
+test('NAV-04: top bar search text can be cleared', async ({ demoPage: page, hasTouch }) => {
+  const topBar = page.getByRole('banner');
+  const search = topBar.getByPlaceholder('Search... (/)');
+  const clearSearch = topBar.getByRole('button', { name: 'Clear search' });
+  await search.focus();
+  await expect(search).toBeFocused();
   await search.fill('Find something');
   await expect(search).toHaveValue('Find something');
-  await expect(page.getByRole('button', { name: 'Clear search' })).toBeVisible();
+  await expect(clearSearch).toBeVisible();
 
-  await page.getByRole('button', { name: 'Clear search' }).click();
+  if (hasTouch) {
+    await clearSearch.tap();
+  } else {
+    await clearSearch.click();
+  }
   await expect(search).toHaveValue('');
-  await expect(page.getByRole('button', { name: 'Clear search' })).toHaveCount(0);
+  await expect(clearSearch).toHaveCount(0);
+  await expect(search).toBeFocused();
 });
 
 test('LEDGER-17: sticky Ledger header keeps its scrollbar gutter without showing a scrollbar', async ({
