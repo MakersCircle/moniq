@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-11-29
+
+### Fixed
+- **PWA Update & Cache Control**: Add `public/_headers` to prevent stale HTTP caching of `index.html` and `sw.js` while keeping `/assets/*` immutable, switch `VitePWA` to prompt-based updates via `virtual:pwa-register`, check for service worker updates when a suspended tab returns to view, and show a non-intrusive reload toast when a new version is ready.
+
 ## [0.13.0] - 2026-11-29
 
 ### Changed
