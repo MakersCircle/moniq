@@ -197,6 +197,7 @@ The **Recorded** column names the earliest relevant entry in [the changelog](../
 | PWA-01 | The app can be installed from a supported browser with its own name and icons. | 0.9.2 |
 | PWA-02 | Previously cached app routes and assets load while offline. | 0.9.2 |
 | PWA-03 | Installed mobile app icons display correctly on iOS and Android home screens. | 0.9.3 |
+| PWA-04 | Deploying a new build serves fresh `index.html` and `sw.js` headers, checks for updates on tab focus, and shows a reload toast to activate the new version without clearing browser history. | 0.13.1 |
 
 ## Maintaining this inventory
 

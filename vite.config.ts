@@ -14,8 +14,8 @@ export default defineConfig({
     remarkPlugins: [],
     rehypePlugins: [],
   }), react(), tailwindcss(), cloudflare(), VitePWA({
-    injectRegister: 'script-defer',
-    registerType: 'autoUpdate',
+    injectRegister: null,
+    registerType: 'prompt',
     includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
     manifest: {
       name: 'moniq - Personal Finance Tracker',
