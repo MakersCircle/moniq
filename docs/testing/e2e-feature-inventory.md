@@ -102,6 +102,7 @@ The **Recorded** column names the earliest relevant entry in [the changelog](../
 | LEDGER-21 | The phone Columns sheet lists Date, Description, Category, Account, Amount, and Balance. Date, Description, and Amount are checked and locked; Category and Account remain optional separate columns without widening Description, and Balance is disabled until one account is selected. Mark active optional columns with a red dot aligned with the Filters dot and provide Reset to restore the default layout. | Unreleased |
 | LEDGER-22 | On desktop, selecting Balance for a single-account filter marks the Columns control with a red dot; Reset removes Balance and clears the indicator. | Unreleased |
 | LEDGER-23 | Keep Ledger filters and optional columns across route changes within a workspace. Reset on refresh and clear Balance when its account filter is removed. | Unreleased |
+| LEDGER-24 | Open Ledger from an account, category, or subcategory in Settings, including archived records, and replace previous filters with the selected scope. | Unreleased |
 
 ## 6. Manage accounts, methods, and categories
 

@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { ledgerDrilldownHref } from '@/lib/ledgerDrilldown';
 import { CopyMarkdownButton } from '@/components/ui/copy-markdown-button';
 import { markdownTable } from '@/lib/markdown';
 import { useState } from 'react';
@@ -129,7 +131,12 @@ export default function Accounts() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="font-bold text-sm tracking-tight">{a.name}</p>
+                        <Link
+                          to={ledgerDrilldownHref('account', a.id)}
+                          className="truncate text-sm font-bold tracking-tight hover:text-primary hover:underline"
+                        >
+                          {a.name}
+                        </Link>
                         {a.isSavings && (
                           <span className="text-[8px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-black uppercase tracking-widest">
                             {t('account.savingsBadge')}
@@ -176,9 +183,14 @@ export default function Accounts() {
               {archivedAccounts.map(a => (
                 <div key={a.id}>
                   <div className="flex items-center justify-between p-3 px-4 rounded-lg bg-accent/20 border border-transparent opacity-60">
-                    <span className="min-w-0 flex-1 truncate pr-2 text-xs font-bold text-muted-foreground">
-                      {a.name}
-                    </span>
+                    <div className="min-w-0 flex-1 pr-2">
+                      <Link
+                        to={ledgerDrilldownHref('account', a.id)}
+                        className="block truncate text-xs font-bold text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {a.name}
+                      </Link>
+                    </div>
                     {renderBalance(a)}
                     <div className="flex shrink-0 items-center gap-1">
                       <Button

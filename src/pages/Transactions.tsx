@@ -1,6 +1,8 @@
+import { useSearchParams } from 'react-router-dom';
+import { readLedgerDrilldown } from '@/lib/ledgerDrilldown';
 import { LedgerToolbarActiveDot } from '@/components/Transactions/LedgerToolbarActiveDot';
 import { useLedgerView } from '@/hooks/useLedgerView';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { addDays, format, startOfWeek } from 'date-fns';
 import {
   Download,
@@ -473,6 +475,20 @@ export default function Transactions() {
     toggleColumn,
     resetColumns,
   } = useLedgerView();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const consumedDrilldown = useRef<URLSearchParams | null>(null);
+  useLayoutEffect(() => {
+    if (consumedDrilldown.current === searchParams) return;
+    const drilldown = readLedgerDrilldown(searchParams, accounts, categories);
+    if (!drilldown) return;
+    consumedDrilldown.current = searchParams;
+    if (drilldown.filter) {
+      setFilter(drilldown.filter);
+      setDatePeriod('day');
+    }
+    setSearchParams(drilldown.remainingQuery, { replace: true });
+  }, [accounts, categories, searchParams, setDatePeriod, setFilter, setSearchParams]);
+
   const [dateCalendarMonth, setDateCalendarMonth] = useState(new Date());
   const [selectedTxnId, setSelectedTxnId] = useState<string | null>(null);
   const [exportDialogOpen, setExportDialogOpen] = useState<boolean | null>(null);

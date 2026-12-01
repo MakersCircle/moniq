@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { ledgerDrilldownHref } from '@/lib/ledgerDrilldown';
 import { CopyMarkdownButton } from '@/components/ui/copy-markdown-button';
 import { categoryMarkdown } from '@/lib/markdown';
 import { useEffect, useRef, useState, type RefObject } from 'react';
@@ -167,9 +169,9 @@ export default function Categories() {
               {archived.map(c => (
                 <div key={c.id}>
                   <div className="flex items-center justify-between p-3 px-4 rounded-lg bg-accent/20 border border-transparent opacity-60">
-                    <span className="text-xs font-bold text-muted-foreground">
-                      {c.head} {c.subHead ? `· ${c.subHead}` : ''}
-                    </span>
+                    <div className="min-w-0">
+                      <CategoryLedgerLinks category={c} />
+                    </div>
                     <div className="flex items-center gap-1">
                       <Button
                         variant="ghost"
@@ -246,6 +248,33 @@ export default function Categories() {
         )}
       </ResponsiveModal>
     </SettingsLayout>
+  );
+}
+
+function CategoryLedgerLinks({ category }: { category: Category }) {
+  const target = ledgerDrilldownHref('category', category.id);
+
+  if (!category.subHead) {
+    return (
+      <Link
+        to={target}
+        className="block truncate text-sm font-bold tracking-tight hover:text-primary hover:underline"
+      >
+        {category.head}
+      </Link>
+    );
+  }
+
+  return (
+    <>
+      <p className="truncate text-sm font-bold tracking-tight">{category.head}</p>
+      <Link
+        to={target}
+        className="block truncate text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:text-primary hover:underline"
+      >
+        {category.subHead}
+      </Link>
+    </>
   );
 }
 
@@ -422,12 +451,7 @@ function CategoryReorderRow({
               <Tag className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <p className="font-bold text-sm tracking-tight truncate">{category.head}</p>
-              {category.subHead && (
-                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">
-                  {category.subHead}
-                </p>
-              )}
+              <CategoryLedgerLinks category={category} />
             </div>
           </div>
           <div className="flex items-center gap-1">

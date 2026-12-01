@@ -221,3 +221,7 @@ Verify opening balances plus Ledger activity, signed assets and liabilities, ove
 ### Settings Markdown (SETTINGS-MD-01)
 
 Verify each page copies its displayed data, marks archived records, omits deleted records, escapes names, and reports clipboard errors. Disable copying for an empty list.
+
+### Settings links to Ledger (LEDGER-24)
+
+Verify account, exact category without a subcategory, and exact subcategory links replace prior Ledger filters. Cover archived records, categories with the same name in different groups, and clearing the applied filter.
