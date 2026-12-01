@@ -153,7 +153,10 @@ test.describe('Home Page', () => {
       await page.getByRole('link', { name: 'Pricing', exact: true }).click();
       await expect(page).toHaveURL(/\/pricing$/);
       for (const name of ['Base', 'Popular', 'Max']) {
-        await expect(page.getByRole('region', { name }).getByText('$0', { exact: true })).toBeVisible();
+        const plan = page.getByRole('region', { name });
+        await expect(plan.getByText('$0', { exact: true })).toBeVisible();
+        await expect(plan.getByRole('listitem')).toHaveCount(6);
+        await expect(plan.getByRole('link', { name: `Get started with ${name}` })).toHaveAttribute('href', '/');
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         page.viewportSize()!.width

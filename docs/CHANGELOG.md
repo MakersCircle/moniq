@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- **Pricing**: Add a public pricing page with three tongue-in-cheek plans, all free.
+- **Pricing**: Add a public pricing page with three tongue-in-cheek plans, each free with the same features.
 
 - **Mobile Docs Navigation**: Add a page selector for the changelog and other documentation pages.
 
