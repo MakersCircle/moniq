@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Silent PWA Auto-Update**: Switch `VitePWA` back to `autoUpdate` with Workbox `skipWaiting` and `clientsClaim` enabled, and remove the repeated update prompt toast so new deployments activate and reload automatically in both normal browsers and installed PWAs.
+
 ## [0.13.1] - 2026-11-29
 
 ### Fixed
