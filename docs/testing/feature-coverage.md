@@ -205,7 +205,7 @@ Known defects should get tests that describe the intended behavior once fixed: [
 | PWA-01 | The app can be installed from a supported browser with its own name and icons. | Missing | — | Installed/offline browser | No |
 | PWA-02 | Previously cached app routes and assets load while offline. | Missing | — | Installed/offline browser | No |
 | PWA-03 | Installed mobile app icons display correctly on iOS and Android home screens. | Missing | — | Installed/offline browser | No |
-| PWA-04 | Deploying a new build serves fresh `index.html` and `sw.js` headers, checks for updates on tab focus, and shows a reload toast to activate the new version without clearing browser history. | Partial | `src/lib/__tests__/pwaUpdate.test.ts` | Live deployed service-worker update cycle across reloads | No |
+| PWA-04 | Deploying a new build serves fresh `index.html` and `sw.js` headers, checks for updates on tab focus, and silently activates and reloads into the new version without showing a toast or requiring browser history to be cleared. | Partial | `src/lib/__tests__/pwaUpdate.test.ts` | Live deployed service-worker update cycle across reloads | No |
 
 Tracked: **123 features**; **7 partial**, **93 missing**, **23 covered end to end**. Recalculate these totals when adding tests.
 

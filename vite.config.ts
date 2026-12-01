@@ -15,7 +15,7 @@ export default defineConfig({
     rehypePlugins: [],
   }), react(), tailwindcss(), cloudflare(), VitePWA({
     injectRegister: null,
-    registerType: 'prompt',
+    registerType: 'autoUpdate',
     includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
     manifest: {
       name: 'moniq - Personal Finance Tracker',
@@ -50,7 +50,9 @@ export default defineConfig({
       ]
     },
     workbox: {
-      globPatterns: ['**/*.{js,css,html,ico,png,svg}']
+      globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+      skipWaiting: true,
+      clientsClaim: true,
     }
   })],
   resolve: {
