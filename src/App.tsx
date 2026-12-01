@@ -337,11 +337,13 @@ export default function App() {
                   syncError={initError}
                   onRetrySync={() => setRetryCount(c => c + 1)}
                 >
-                  <DocsPage />
+                  <div className="px-2 md:px-0 [@media(max-height:500px)]:max-md:px-3">
+                    <DocsPage />
+                  </div>
                 </LayoutShell>
               ) : (
-                <div className="min-h-[var(--app-viewport-height)] bg-[#09090b] text-slate-200 selection:bg-primary/30">
-                  <div className="max-w-[1248px] mx-auto p-6 md:p-12 pt-20">
+                <div className="min-h-[var(--app-viewport-height)] bg-background text-foreground selection:bg-primary/30">
+                  <div className="mx-auto max-w-[1248px] px-6 pb-8 pt-3 md:px-12 md:pt-12">
                     <DocsPage />
                   </div>
                 </div>

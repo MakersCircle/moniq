@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Pricing**: Add a public pricing page with three tongue-in-cheek plans, each free with the same features.
 
-- **Mobile Docs Navigation**: Add a page selector for the changelog and other documentation pages.
+- **Mobile Docs Navigation**: Use app-style navigation with icons, a desktop sidebar, and a sliding mobile drawer. Tighten the mobile header spacing and add the Moniq wordmark and current version to both navigation panels.
 
 - **Settings Markdown**: Copy accounts, category and subcategory names, and payment methods as Markdown.
 

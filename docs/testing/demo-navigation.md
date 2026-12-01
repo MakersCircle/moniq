@@ -12,7 +12,7 @@ Implemented browser checks live in [`e2e/demo-navigation.spec.ts`](../../e2e/dem
 | NAV-11 | On phone portrait and landscape viewports, short Dashboard, Ledger, Insights, Budget, and Settings pages have no extra document or main scroll while the demo banner is visible. A populated Dashboard remains scrollable, Ledger starts below the banner, long Settings content scrolls in its own area, and the app shell height follows a changed viewport and the shared height token. | Headless Chromium does not simulate expanding and collapsing mobile browser chrome; check that behavior on a physical phone. |
 | NAV-04 | Mobile Settings link is exercised. | Search focus and expansion remain untested. |
 | TXN-01 | Desktop header and mobile action button open the transaction form. | Keyboard entry shortcuts remain untested. |
-| NAV-06 | From the public home page, open Docs and reach each document using the sidebar on desktop or page selector on mobile. | Internal MDX link navigation remains a separate case. |
+| NAV-06 | From the public home page, open Docs and reach each document using the sidebar on desktop or Contents drawer on mobile, including dismissal after choosing a page. | Internal MDX link navigation remains a separate case. |
 | PRICING-01 | Check the home link, three zero prices, and return navigation on desktop and mobile. | — |
 
 Next cases in this area: create a record through the UI and reload it; dismiss the demo banner; cancel, keep, and discard demo conversion; verify `/` search focus and compact mobile search behavior.
