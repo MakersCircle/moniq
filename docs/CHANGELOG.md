@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **Mobile Docs Navigation**: Add a page selector for the changelog and other documentation pages.
+
 - **Settings Markdown**: Copy accounts, category and subcategory names, and payment methods as Markdown.
 
 - **Settings Accounts**: Show signed current balances on active and archived accounts, with colors for assets and liabilities.

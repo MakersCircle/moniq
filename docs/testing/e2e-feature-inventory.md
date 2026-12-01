@@ -41,7 +41,7 @@ The **Recorded** column names the earliest relevant entry in [the changelog](../
 | NAV-03 | Desktop navigation uses a sidebar; mobile navigation uses a bottom bar and a new-transaction button. | 0.9.0 |
 | NAV-04 | The mobile top bar opens Settings and expands its search field when focused; entered text can be cleared with an inline clear control. | Unreleased |
 | NAV-05 | A visitor can open Docs, Privacy Policy, and Terms of Service without signing in. | 0.6.1 |
-| NAV-06 | Docs navigation opens Getting Started, Keyboard Shortcuts, FAQ, Handling Scenarios, Architecture, and Changelog; internal document links stay in app navigation. | 0.6.1, Code |
+| NAV-06 | Docs navigation opens Getting Started, Keyboard Shortcuts, FAQ, Handling Scenarios, Architecture, and Changelog; internal document links stay in app navigation. A phone page selector exposes the same documents as the desktop sidebar. | 0.6.1, Code |
 | NAV-07 | An unknown docs page shows its not-found state and a route back to Getting Started. | Code |
 | NAV-08 | An unexpected render failure shows the recovery screen with Reload Application and Clear Local Data actions. | 0.1.0 |
 | NAV-09 | The public landing page exposes its canonical and social-sharing metadata to the browser. | 0.9.0 |

@@ -72,6 +72,7 @@ const DOC_ITEMS = [
 
 export default function DocsPage() {
   const params = useParams();
+  const navigate = useNavigate();
   const slug = params['*'] || '';
 
   // If no slug, redirect to first doc
@@ -82,7 +83,27 @@ export default function DocsPage() {
   const DocComponent = lazyDocs[slug] || lazyDocs[`${slug}/index`] || null;
 
   return (
-    <div className="flex gap-8 items-start">
+    <div className="flex flex-col gap-5 md:flex-row md:items-start md:gap-8">
+      <div className="md:hidden">
+        <label htmlFor="docs-page" className="sr-only">
+          Documentation page
+        </label>
+        <select
+          id="docs-page"
+          className="h-11 w-full rounded-md border border-input bg-background px-3 text-base text-foreground"
+          value={DOC_ITEMS.some(item => item.slug === slug) ? slug : ''}
+          onChange={event => navigate(`/docs/${event.currentTarget.value}`)}
+        >
+          <option value="" disabled>
+            Select a document
+          </option>
+          {DOC_ITEMS.map(item => (
+            <option key={item.slug} value={item.slug}>
+              {item.title}
+            </option>
+          ))}
+        </select>
+      </div>
       {/* Internal Docs Sidebar */}
       <aside className="w-64 sticky top-8 space-y-1 hidden md:block">
         {DOC_ITEMS.map(item => (

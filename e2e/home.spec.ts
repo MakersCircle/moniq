@@ -122,7 +122,26 @@ test.describe('Home Page', () => {
   test.describe('5e. Navigation', () => {
     test('E-22: Docs navigation', async ({ page }) => {
       await page.getByRole('link', { name: 'Docs' }).click();
-      await expect(page).toHaveURL(/.*\/docs/);
+      await expect(page).toHaveURL(/\/docs\/getting-started$/);
+      const picker = page.getByRole('combobox', { name: 'Documentation page' });
+      const docs = [
+        ['keyboard-shortcuts', 'Keyboard Shortcuts', 'Keyboard Shortcuts'],
+        ['faq', 'FAQ', 'Frequently Asked Questions (FAQ)'],
+        ['scenarios', 'Handling Scenarios', 'Common Scenarios'],
+        ['architecture', 'Architecture', 'System Architecture'],
+        ['changelog', 'Changelog', 'Changelog'],
+        ['getting-started', 'Getting Started', 'Getting Started with Moniq'],
+      ];
+      for (const [slug, label, heading] of docs) {
+        if ((page.viewportSize()?.width ?? 0) < 768) {
+          await picker.selectOption(slug);
+          await expect(picker).toHaveValue(slug);
+        } else {
+          await page.getByRole('complementary').getByRole('link', { name: label, exact: true }).click();
+        }
+        await expect(page).toHaveURL(new RegExp(`/docs/${slug}$`));
+        await expect(page.getByRole('heading', { name: heading, exact: true, level: 1 })).toBeVisible();
+      }
     });
     
     test('E-23: Privacy Policy navigation', async ({ page }) => {
