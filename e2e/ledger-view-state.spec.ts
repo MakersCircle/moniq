@@ -33,6 +33,23 @@ test('LEDGER-23: Ledger view survives navigation and resets on refresh', async (
 
   const balance = page.locator('[data-ledger-column-header]').getByText('Balance', { exact: true });
   await enableBalance();
+  if (mobile) {
+    const measureDot = (selector: string) =>
+      page.locator(selector).evaluate(dot => {
+        const button = dot.closest('button')!.getBoundingClientRect();
+        const bounds = dot.getBoundingClientRect();
+        return {
+          top: bounds.top - button.top,
+          right: button.right - bounds.right,
+          size: bounds.width,
+        };
+      });
+    const filterDot = await measureDot('[data-ledger-filter-indicator]');
+    const columnsDot = await measureDot('[data-testid="columns-active-indicator"]:visible');
+    expect(columnsDot).toEqual(filterDot);
+    expect(columnsDot).toEqual({ top: 8, right: 8, size: 6 });
+  }
+
   await fillLedgerSearch(page, 'Fixture paycheck');
   await expect(page.getByText('Fixture groceries', { exact: true })).toHaveCount(0);
   await expect(balance).toBeVisible();

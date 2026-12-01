@@ -1,3 +1,4 @@
+import { LedgerToolbarActiveDot } from './LedgerToolbarActiveDot';
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ChevronDown, ListFilter } from 'lucide-react';
@@ -158,13 +159,7 @@ export function MobileLedgerFilters({
         className="relative h-10 w-10 shrink-0 border-0 bg-transparent p-0 shadow-none hover:bg-accent md:hidden"
       >
         <ListFilter className="h-4 w-4" />
-        {filtersApplied ? (
-          <span
-            aria-hidden="true"
-            data-ledger-filter-indicator
-            className="absolute right-2 top-2 size-1.5 rounded-full bg-destructive ring-2 ring-background"
-          />
-        ) : null}
+        {filtersApplied ? <LedgerToolbarActiveDot data-ledger-filter-indicator /> : null}
       </Button>
       <ResponsiveModal
         open={open}

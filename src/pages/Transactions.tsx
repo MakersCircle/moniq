@@ -1,3 +1,4 @@
+import { LedgerToolbarActiveDot } from '@/components/Transactions/LedgerToolbarActiveDot';
 import { useLedgerView } from '@/hooks/useLedgerView';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { addDays, format, startOfWeek } from 'date-fns';
@@ -800,11 +801,7 @@ export default function Transactions() {
               >
                 <Columns3 className="h-4 w-4" />
                 {hasCustomColumns && (
-                  <span
-                    aria-hidden="true"
-                    data-testid="columns-active-indicator"
-                    className="absolute right-1 top-1 size-1.5 rounded-full bg-destructive ring-2 ring-background"
-                  />
+                  <LedgerToolbarActiveDot data-testid="columns-active-indicator" />
                 )}
               </Button>
               <ResponsiveModal

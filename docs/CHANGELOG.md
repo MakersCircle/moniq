@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **Mobile Ledger Indicators**: Align the active dots on the Filters and Columns buttons.
+
 - **Ledger View**: Keep filters and optional columns across page navigation in the same workspace. Reset them on refresh and hide Balance when the account filter no longer selects exactly one account.
 
 - **Ledger Markdown**: Copy either Ledger report layout as Markdown with weekday and date, using the same filters as the PDF download.

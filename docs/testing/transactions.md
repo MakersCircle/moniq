@@ -269,4 +269,4 @@ Verify dates and weekdays in both report layouts, shared Export filters, totals 
 
 ### Ledger navigation state (LEDGER-23)
 
-Verify filters and optional columns survive leaving and returning to Ledger, including browser history, and reset on refresh. Clear filters independently of optional columns, except that Balance requires one filtered account.
+Verify filters and optional columns survive leaving and returning to Ledger, including browser history, and reset on refresh. When both mobile toolbar dots are shown, check their size and insets relative to their buttons. Clear filters independently of optional columns, except that Balance requires one filtered account.
