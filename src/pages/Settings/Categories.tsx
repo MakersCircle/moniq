@@ -1,3 +1,5 @@
+import { CopyMarkdownButton } from '@/components/ui/copy-markdown-button';
+import { categoryMarkdown } from '@/lib/markdown';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Reorder, useDragControls } from 'framer-motion';
 import { Plus, Pencil, Archive, Trash2, Tag, GripVertical } from 'lucide-react';
@@ -110,19 +112,29 @@ export default function Categories() {
         className="space-y-6 [@media(max-height:500px)]:space-y-3"
       >
         <div className="sticky top-0 bg-background/95 backdrop-blur-md z-40 pb-4 pt-2 -mx-1 px-1 [@media(max-height:500px)]:pb-2 [@media(max-height:500px)]:pt-1">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold tracking-tight">{t('common.categories')}</h2>
+              <div className="flex items-center">
+                <h2 className="truncate text-lg font-bold tracking-tight sm:text-xl">
+                  {t('common.categories')}
+                </h2>
                 <InfoTooltip position="bottom" text={t('category.tooltip')} />
               </div>
               <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider [@media(max-height:500px)]:hidden">
                 {t('category.subtitle')}
               </p>
             </div>
-            <Button size="sm" onClick={openAdd} className="h-9 gap-2">
-              <Plus className="h-4 w-4" /> {t('category.addCategory')}
-            </Button>
+            <div className="flex shrink-0 items-center gap-2">
+              <CopyMarkdownButton
+                disabled={active.length + archived.length === 0}
+                getMarkdown={() =>
+                  categoryMarkdown([...Object.values(grouped).flat(), ...archived], 'Archived')
+                }
+              />
+              <Button size="sm" onClick={openAdd} className="h-9 gap-2 px-2 sm:px-3">
+                <Plus className="h-4 w-4" /> {t('category.addCategory')}
+              </Button>
+            </div>
           </div>
         </div>
 

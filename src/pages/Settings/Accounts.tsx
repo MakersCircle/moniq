@@ -1,3 +1,5 @@
+import { CopyMarkdownButton } from '@/components/ui/copy-markdown-button';
+import { markdownTable } from '@/lib/markdown';
 import { useState } from 'react';
 import { Plus, Pencil, Archive, Trash2, Landmark, CreditCard } from 'lucide-react';
 import { useDataStore } from '@/store/dataStore';
@@ -20,15 +22,18 @@ export default function Accounts() {
   const { t } = useTranslation();
   const balances = useAllBalances();
 
-  const renderBalance = (account: Account) => {
+  const formatBalance = (account: Account) => {
     const balance = (balances[account.id] ?? 0) * (account.type === 'Liability' ? -1 : 1);
+    return `${balance > 0 ? '+' : ''}${formatCurrency(balance, settings)}`;
+  };
+
+  const renderBalance = (account: Account) => {
     return (
       <div className="shrink-0 text-right">
         <p
           className={`text-xs font-bold mono ${account.type === 'Asset' ? 'text-income' : 'text-expense'}`}
         >
-          {balance > 0 ? '+' : ''}
-          {formatCurrency(balance, settings)}
+          {formatBalance(account)}
         </p>
         <p className="text-[9px] font-medium uppercase text-muted-foreground">
           {t('account.currentBalanceBadge')}
@@ -75,19 +80,37 @@ export default function Accounts() {
     <SettingsLayout>
       <div id="tour-target-accounts-page" className="space-y-6">
         <div className="sticky top-0 bg-background/95 backdrop-blur-md z-40 pb-4 pt-2 -mx-1 px-1">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold tracking-tight">{t('common.accounts')}</h2>
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center">
+                <h2 className="truncate text-lg font-bold tracking-tight sm:text-xl">
+                  {t('common.accounts')}
+                </h2>
                 <InfoTooltip position="bottom" text={t('account.tooltip')} />
               </div>
               <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
                 {t('account.activeAccounts')} ({activeAccounts.length})
               </p>
             </div>
-            <Button size="sm" onClick={openAdd} className="h-9 gap-2">
-              <Plus className="h-4 w-4" /> {t('account.addAccount')}
-            </Button>
+            <div className="flex shrink-0 items-center gap-2">
+              <CopyMarkdownButton
+                disabled={activeAccounts.length + archivedAccounts.length === 0}
+                getMarkdown={() =>
+                  markdownTable(
+                    ['Account', 'Type', 'Current balance', 'Status'],
+                    [...activeAccounts, ...archivedAccounts].map(account => [
+                      account.name,
+                      account.type,
+                      formatBalance(account),
+                      account.isActive ? 'Active' : 'Archived',
+                    ])
+                  )
+                }
+              />
+              <Button size="sm" onClick={openAdd} className="h-9 gap-2 px-2 sm:px-3">
+                <Plus className="h-4 w-4" /> {t('account.addAccount')}
+              </Button>
+            </div>
           </div>
         </div>
 

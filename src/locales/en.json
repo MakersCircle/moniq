@@ -1,5 +1,8 @@
 {
   "common": {
+    "copyMarkdown": "Copy Markdown",
+    "markdownCopied": "Markdown copied",
+    "markdownCopyFailed": "Could not copy Markdown",
     "saveChanges": "Save Changes",
     "cancel": "Cancel",
     "restore": "Restore",

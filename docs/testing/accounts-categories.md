@@ -217,3 +217,7 @@ Focuses on full user flows through the real UI: creating, editing, archiving, re
 ### Current account balances (ACCOUNT-06)
 
 Verify opening balances plus Ledger activity, signed assets and liabilities, overpayments, unsigned zero, archived cards, and recalculation after an edit or deletion.
+
+### Settings Markdown (SETTINGS-MD-01)
+
+Verify each page copies its displayed data, marks archived records, omits deleted records, escapes names, and reports clipboard errors. Disable copying for an empty list.

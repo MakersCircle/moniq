@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **Settings Markdown**: Copy accounts, category and subcategory names, and payment methods as Markdown.
+
 - **Settings Accounts**: Show signed current balances on active and archived accounts, with colors for assets and liabilities.
 
 ### Fixed
