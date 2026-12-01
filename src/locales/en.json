@@ -291,7 +291,7 @@
     "activeAccounts": "Financial Entities",
     "addAccount": "Add Account",
     "savingsBadge": "Savings",
-    "openingBalanceBadge": "Opening",
+    "currentBalanceBadge": "Current balance",
     "archivedAccounts": "Archived Accounts"
   },
   "category": {

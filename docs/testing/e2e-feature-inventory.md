@@ -109,6 +109,7 @@ The **Recorded** column names the earliest relevant entry in [the changelog](../
 | ACCOUNT-03 | Edit account details, including savings and exclusion-from-net-worth flags; Liability accounts cannot be marked as savings. | 0.4.0, Code |
 | ACCOUNT-04 | Archive and reactivate an account; archived accounts are separated from active accounts. | 0.1.2 |
 | ACCOUNT-05 | Delete an archived account; a dependency guard explains why deletion is blocked when related data remains. | 0.1.2 |
+| ACCOUNT-06 | Show signed current balances by account type on active and archived cards, including changes to Ledger activity. | Unreleased |
 | METHOD-01 | Create a named payment method linked to an active account; missing name or account is rejected. | 0.1.1, Code |
 | METHOD-02 | Edit a payment method's name or linked account. | Code |
 | METHOD-03 | Reorder active payment methods using only the six-dot handle and see that order in transaction selectors. | 0.6.0, Unreleased |

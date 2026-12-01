@@ -3,6 +3,8 @@ import { Plus, Pencil, Archive, Trash2, Landmark, CreditCard } from 'lucide-reac
 import { useDataStore } from '@/store/dataStore';
 import { AccountForm, type AccountFormData } from '@/components/Forms/AccountForm';
 import type { Account } from '@/types';
+import { useAllBalances } from '@/hooks/useComputed';
+import { formatCurrency } from '@/utils/format';
 import { useTranslation } from '@/hooks/useTranslation';
 
 import { InfoTooltip } from '@/components/ui/info-tooltip';
@@ -16,6 +18,24 @@ export default function Accounts() {
   const { accounts, settings, addAccount, updateAccount, archiveAccount, deleteAccount } =
     useDataStore();
   const { t } = useTranslation();
+  const balances = useAllBalances();
+
+  const renderBalance = (account: Account) => {
+    const balance = (balances[account.id] ?? 0) * (account.type === 'Liability' ? -1 : 1);
+    return (
+      <div className="shrink-0 text-right">
+        <p
+          className={`text-xs font-bold mono ${account.type === 'Asset' ? 'text-income' : 'text-expense'}`}
+        >
+          {balance > 0 ? '+' : ''}
+          {formatCurrency(balance, settings)}
+        </p>
+        <p className="text-[9px] font-medium uppercase text-muted-foreground">
+          {t('account.currentBalanceBadge')}
+        </p>
+      </div>
+    );
+  };
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Account | null>(null);
   const [deleteError, setDeleteError] = useState<Record<string, string>>({});
@@ -98,15 +118,7 @@ export default function Accounts() {
                         {a.description ? ` • ${a.description}` : ''}
                       </p>
                     </div>
-                    <div className="text-right pr-2">
-                      <p className="text-xs font-bold mono">
-                        {settings.currencySymbol}
-                        {a.initialBalance.toLocaleString()}
-                      </p>
-                      <p className="text-[9px] text-muted-foreground font-medium uppercase">
-                        {t('account.openingBalanceBadge')}
-                      </p>
-                    </div>
+                    {renderBalance(a)}
                     <div className="flex items-center gap-1 opacity-10 group-hover:opacity-100 transition-opacity">
                       <Button
                         variant="ghost"
@@ -141,8 +153,11 @@ export default function Accounts() {
               {archivedAccounts.map(a => (
                 <div key={a.id}>
                   <div className="flex items-center justify-between p-3 px-4 rounded-lg bg-accent/20 border border-transparent opacity-60">
-                    <span className="text-xs font-bold text-muted-foreground">{a.name}</span>
-                    <div className="flex items-center gap-1">
+                    <span className="min-w-0 flex-1 truncate pr-2 text-xs font-bold text-muted-foreground">
+                      {a.name}
+                    </span>
+                    {renderBalance(a)}
+                    <div className="flex shrink-0 items-center gap-1">
                       <Button
                         variant="ghost"
                         size="sm"

@@ -213,3 +213,7 @@ Focuses on full user flows through the real UI: creating, editing, archiving, re
 | E-35 | Drag-reorder categories within one group, then reload the page (`e2e/category-reorder.spec.ts`) | New order is previewed during drag and persisted on drop; it survives reload while other groups keep their order |
 | E-36 | Drag a category row from outside its six-dot handle, then drag it from the handle toward another group (`e2e/category-reorder.spec.ts`) | The row does not move without the handle and cannot travel outside its own group; edit/archive actions keep stable visibility while dragging over other rows; the handle's arrow keys move a row within the group |
 | E-37 | Drag a category in a long group on a phone-sized viewport and try to scroll above and below that group (`e2e/category-reorder.spec.ts`) | Settings content scrolling stops at the dragged group's top and bottom while the drag is active |
+
+### Current account balances (ACCOUNT-06)
+
+Verify opening balances plus Ledger activity, signed assets and liabilities, overpayments, unsigned zero, archived cards, and recalculation after an edit or deletion.

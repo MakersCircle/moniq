@@ -117,6 +117,7 @@ Known defects should get tests that describe the intended behavior once fixed: [
 | ACCOUNT-03 | Edit account details, including savings and exclusion-from-net-worth flags; Liability accounts cannot be marked as savings. | Missing | — | Component + browser | No |
 | ACCOUNT-04 | Archive and reactivate an account; archived accounts are separated from active accounts. | Missing | — | Component + browser | No |
 | ACCOUNT-05 | Delete an archived account; a dependency guard explains why deletion is blocked when related data remains. | Missing | — | Component + browser | No |
+| ACCOUNT-06 | Show signed current balances by account type on active and archived cards, including changes to Ledger activity. | Covered | `e2e/settings-account-balances.spec.ts` checks signed active and archived balances and recalculation after edits and deletion on desktop and iPhone portrait. | — | No |
 | METHOD-01 | Create a named payment method linked to an active account; missing name or account is rejected. | Missing | — | Component + browser | No |
 | METHOD-02 | Edit a payment method's name or linked account. | Missing | — | Component + browser | No |
 | METHOD-03 | Reorder active payment methods using only the six-dot handle and see that order in transaction selectors. | Partial | `e2e/method-reorder.spec.ts` checks handle-only interaction, deferred save, and persistence after reload. | Transaction selector ordering | No |
