@@ -1,3 +1,4 @@
+import { LedgerWorkspaceRoutes } from './components/Layout/LedgerViewProvider';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect, useState, useCallback, useRef, Suspense, lazy } from 'react';
 import Insights from './pages/Insights';
@@ -316,7 +317,7 @@ export default function App() {
           </div>
         }
       >
-        <Routes>
+        <LedgerWorkspaceRoutes>
           {/* Landing/Home page - No Sidebar/TopBar */}
           <Route
             path="/"
@@ -389,7 +390,7 @@ export default function App() {
               )
             }
           />
-        </Routes>
+        </LedgerWorkspaceRoutes>
       </Suspense>
 
       {canUseWorkspace && (

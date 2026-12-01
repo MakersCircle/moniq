@@ -266,3 +266,7 @@ Uses `@testing-library/react` with a mocked `useDataStore`.
 ### Ledger Markdown (LEDGER-MD-01)
 
 Verify dates and weekdays in both report layouts, shared Export filters, totals and balances, separate transfers, disabled actions for incomplete or empty ranges, and that copy leaves the dialog open for PDF download.
+
+### Ledger navigation state (LEDGER-23)
+
+Verify filters and optional columns survive leaving and returning to Ledger, including browser history, and reset on refresh. Clear filters independently of optional columns, except that Balance requires one filtered account.

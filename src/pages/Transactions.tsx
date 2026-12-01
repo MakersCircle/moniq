@@ -1,3 +1,4 @@
+import { useLedgerView } from '@/hooks/useLedgerView';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { addDays, format, startOfWeek } from 'date-fns';
 import {
@@ -462,19 +463,21 @@ export default function Transactions() {
     useDataStore();
   const { t } = useTranslation();
 
-  const [filter, setFilter] = useState<TxnFilter>({});
-  const [datePeriod, setDatePeriod] = useState<'day' | 'week' | 'month' | 'year' | 'custom'>('day');
+  const {
+    filter,
+    setFilter,
+    datePeriod,
+    setDatePeriod,
+    optionalColumns,
+    toggleColumn,
+    resetColumns,
+  } = useLedgerView();
   const [dateCalendarMonth, setDateCalendarMonth] = useState(new Date());
   const [selectedTxnId, setSelectedTxnId] = useState<string | null>(null);
   const [exportDialogOpen, setExportDialogOpen] = useState<boolean | null>(null);
   const [typeFilterOpen, setTypeFilterOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
   const [columnSheetOpen, setColumnSheetOpen] = useState(false);
-  const [optionalColumns, setOptionalColumns] = useState({
-    category: false,
-    account: false,
-    balanceAfter: false,
-  });
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const mobileSearchRef = useRef<HTMLInputElement>(null);
   const mobileSearchContainerRef = useRef<HTMLDivElement>(null);
@@ -534,10 +537,6 @@ export default function Transactions() {
     }
     return values;
   }, [accounts, optionalColumns.balanceAfter, selectedAccountId, transactions]);
-  const toggleColumn = (key: keyof typeof optionalColumns) =>
-    setOptionalColumns(columns => ({ ...columns, [key]: !columns[key] }));
-  const resetColumns = () =>
-    setOptionalColumns({ category: false, account: false, balanceAfter: false });
   const hasCustomColumns = Object.values(optionalColumns).some(Boolean);
 
   const toggleType = (value: (typeof typeFilterOptions)[number]['value'], checked: boolean) => {
