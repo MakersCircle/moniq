@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **Ledger Markdown**: Copy either Ledger report layout as Markdown with weekday and date, using the same filters as the PDF download.
+
 - **Pricing**: Add a public pricing page with three tongue-in-cheek plans, each free with the same features.
 
 - **Mobile Docs Navigation**: Use app-style navigation with icons, a desktop sidebar, and a sliding mobile drawer. Tighten the mobile header spacing and add the Moniq wordmark and current version to both navigation panels.

@@ -1002,12 +1002,12 @@ export default function Transactions() {
                 variant="outline"
                 size="sm"
                 onClick={() => setExportDialogOpen(true)}
-                aria-label={t('ledger.exportPdf')}
-                title={t('ledger.exportPdf')}
+                aria-label={t('ledger.export')}
+                title={t('ledger.export')}
                 className="h-10 w-10 shrink-0 justify-center border-0 bg-transparent px-0 shadow-none hover:bg-accent md:h-9 md:w-auto md:gap-2 md:border md:border-input md:bg-background md:px-3 md:shadow-sm"
               >
                 <Download className="h-4 w-4 -translate-x-1.5 md:translate-x-0" />
-                <span className="hidden md:inline">{t('ledger.exportPdf')}</span>
+                <span className="hidden md:inline">{t('ledger.export')}</span>
               </Button>
             </div>
           </div>

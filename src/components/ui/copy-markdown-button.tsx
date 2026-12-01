@@ -6,9 +6,11 @@ import { Button } from './button';
 export function CopyMarkdownButton({
   getMarkdown,
   disabled,
+  showLabel = false,
 }: {
   getMarkdown: () => string;
   disabled?: boolean;
+  showLabel?: boolean;
 }) {
   const { t } = useTranslation();
   const label = t('common.copyMarkdown');
@@ -34,7 +36,7 @@ export function CopyMarkdownButton({
       className="h-9 gap-2"
     >
       <Copy className="size-4" />
-      <span className="hidden lg:inline">{label}</span>
+      <span className={showLabel ? undefined : 'hidden lg:inline'}>{label}</span>
     </Button>
   );
 }

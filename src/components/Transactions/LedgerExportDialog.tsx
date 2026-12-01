@@ -1,3 +1,5 @@
+import { CopyMarkdownButton } from '@/components/ui/copy-markdown-button';
+import { formatLedgerMarkdown } from '@/lib/ledgerMarkdown';
 import { useMemo, useState } from 'react';
 import { Download, LoaderCircle } from 'lucide-react';
 import { toast } from 'sonner';
@@ -166,6 +168,11 @@ export function LedgerExportDialog({
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
+          <CopyMarkdownButton
+            disabled={!rangeIsValid || !hasReportRows || isGenerating}
+            getMarkdown={() => (report ? formatLedgerMarkdown(report, settings) : '')}
+            showLabel
+          />
           <Button
             type="button"
             onClick={handleExport}

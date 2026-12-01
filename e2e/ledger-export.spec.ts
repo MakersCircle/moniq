@@ -1,22 +1,40 @@
 import { format } from 'date-fns';
+import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/demo';
 import { fillLedgerSearch } from './helpers/ledgerSearch';
 
 const inExportProfiles = () => ['desktop', 'iphone-portrait'].includes(test.info().project.name);
 const calendarLabel = (date: Date) => format(date, 'EEEE, MMMM do, yyyy');
 
+async function copyLedgerMarkdown(page: Page) {
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.markdown = text;
+        },
+      },
+    });
+  });
+  const dialog = page.getByRole('dialog', { name: 'Export Ledger Report' });
+  await dialog.getByRole('button', { name: 'Copy Markdown' }).click();
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => page.locator('body').getAttribute('data-markdown')).toBeTruthy();
+  return (await page.locator('body').getAttribute('data-markdown'))!;
+}
+
 test('LEDGER-05: custom range uses one calendar with range preview and reverse endpoint support', async ({
   seededDemoPage: page,
 }) => {
   test.skip(!inExportProfiles(), 'Checks custom range selection on desktop and phone layouts');
-  const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
   const today = new Date();
   const firstDate = new Date(today.getFullYear(), today.getMonth(), 28);
   const secondDate = new Date(today.getFullYear(), today.getMonth(), 1);
   const middleDate = new Date(today.getFullYear(), today.getMonth(), 15);
 
   await page.getByRole('link', { name: 'Ledger', exact: true }).click();
-  await page.getByRole('button', { name: desktop ? 'Export PDF' : 'Export' }).click();
+  await page.getByRole('button', { name: 'Export' }).click();
   await page.getByRole('radio', { name: 'Custom range' }).check();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await page.getByRole('button', { name: 'Select date' }).first().click();
@@ -39,11 +57,10 @@ test('LEDGER-05: full-list PDF uses independent date and account filters', async
   seededDemoPage: page,
 }) => {
   test.skip(!inExportProfiles(), 'Checks desktop and phone export layouts');
-  const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
   await page.getByRole('link', { name: 'Ledger', exact: true }).click();
   await fillLedgerSearch(page, 'deliberately-no-match');
 
-  await page.getByRole('button', { name: desktop ? 'Export PDF' : 'Export' }).click();
+  await page.getByRole('button', { name: 'Export' }).click();
   await expect(page.getByRole('heading', { name: 'Export Ledger Report' })).toBeVisible();
   const backdrop = page.locator('.fixed.inset-0.backdrop-blur-sm');
   await expect(backdrop).toBeVisible();
@@ -52,6 +69,9 @@ test('LEDGER-05: full-list PDF uses independent date and account filters', async
   await expect(page.getByRole('group', { name: 'Report type' })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Account' })).toContainText('All Accounts');
   await expect(page.getByLabel('From date')).not.toBeVisible();
+  await page.getByRole('radio', { name: 'Previous month' }).check();
+  await expect(page.getByRole('button', { name: 'Copy Markdown' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Download PDF' })).toBeDisabled();
 
   await page.getByRole('radio', { name: 'Custom range' }).check();
   const today = new Date();
@@ -61,6 +81,13 @@ test('LEDGER-05: full-list PDF uses independent date and account filters', async
   await page.getByRole('combobox', { name: 'Account' }).click();
   await page.getByRole('option', { name: 'Fixture Checking' }).click();
   await expect(page.getByText('2 transactions will be included.')).toBeVisible();
+
+  const markdown = await copyLedgerMarkdown(page);
+  expect(markdown).toContain('## Account balances');
+  expect(markdown).toContain('## Transactions');
+  expect(markdown).toContain('Fixture Checking');
+  expect(markdown).toContain('Fixture groceries');
+  expect(markdown).toMatch(new RegExp(`\\| ${format(today, 'EEEE')}, [^|]*${today.getFullYear()}`));
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download PDF' }).click();
@@ -82,7 +109,6 @@ test('LEDGER-05: category-wise PDF includes transfers outside category and incom
   seededDemoPage: page,
 }) => {
   test.skip(!inExportProfiles(), 'Checks desktop and phone PDF generation');
-  const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
   await page.evaluate(() => {
     const app = window as typeof window & {
       useDataStore?: {
@@ -133,7 +159,7 @@ test('LEDGER-05: category-wise PDF includes transfers outside category and incom
   });
   await page.getByRole('link', { name: 'Ledger', exact: true }).click();
 
-  await page.getByRole('button', { name: desktop ? 'Export PDF' : 'Export' }).click();
+  await page.getByRole('button', { name: 'Export' }).click();
   await page.getByRole('radio', { name: 'Category-wise' }).check();
   await page.getByRole('radio', { name: 'Custom range' }).check();
   const today = new Date();
@@ -141,6 +167,12 @@ test('LEDGER-05: category-wise PDF includes transfers outside category and incom
   await page.getByLabel('From date').fill(date);
   await page.getByLabel('To date').fill(date);
   await expect(page.getByText('3 transactions will be included.')).toBeVisible();
+
+  const markdown = await copyLedgerMarkdown(page);
+  expect(markdown).toContain('## Categories');
+  expect(markdown).toContain('### Fixture Food · Needs');
+  expect(markdown).toContain('## Transfers');
+  expect(markdown).toContain('Transfer Source | Transfer Destination | Move to savings');
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download PDF' }).click();
