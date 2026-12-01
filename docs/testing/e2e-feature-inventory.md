@@ -45,6 +45,7 @@ The **Recorded** column names the earliest relevant entry in [the changelog](../
 | NAV-07 | An unknown docs page shows its not-found state and a route back to Getting Started. | Code |
 | NAV-08 | An unexpected render failure shows the recovery screen with Reload Application and Clear Local Data actions. | 0.1.0 |
 | NAV-09 | The public landing page exposes its canonical and social-sharing metadata to the browser. | 0.9.0 |
+| PRICING-01 | Home links to a public pricing page showing Base, Popular, and Max at zero with the same features. | Unreleased |
 | NAV-10 | Pressing `/` outside a text field focuses the top-bar search input. | Code |
 | NAV-11 | Mobile app pages scroll within their intended content area without an extra document scroll or blank space, including when a banner is visible, and full-height surfaces follow dynamic viewport changes. | Unreleased |
 

@@ -10,6 +10,7 @@ const Methods = lazy(() => import('./pages/Settings/Methods'));
 const Categories = lazy(() => import('./pages/Settings/Categories'));
 const SettingsTrash = lazy(() => import('./pages/Settings/Trash'));
 import Home from './pages/Home';
+const Pricing = lazy(() => import('./pages/Pricing'));
 const DocsPage = lazy(() => import('./pages/Docs'));
 const PrivacyPolicy = lazy(() => import('./pages/Legal/PrivacyPolicy'));
 const TermsOfService = lazy(() => import('./pages/Legal/TermsOfService'));
@@ -323,6 +324,7 @@ export default function App() {
               canUseWorkspace || accessToken ? <Navigate to="/dashboard" replace /> : <Home />
             }
           />
+          <Route path="/pricing" element={<Pricing />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-service" element={<TermsOfService />} />
           <Route path="/docs" element={<Navigate to="/docs/getting-started" replace />} />

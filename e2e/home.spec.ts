@@ -149,6 +149,19 @@ test.describe('Home Page', () => {
       await expect(page).toHaveURL(/.*\/privacy-policy/);
     });
     
+    test('PRICING-01: all plans are free', async ({ page }) => {
+      await page.getByRole('link', { name: 'Pricing', exact: true }).click();
+      await expect(page).toHaveURL(/\/pricing$/);
+      for (const name of ['Base', 'Popular', 'Max']) {
+        await expect(page.getByRole('region', { name }).getByText('$0', { exact: true })).toBeVisible();
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        page.viewportSize()!.width
+      );
+      await page.getByRole('link', { name: 'Back to Moniq' }).click();
+      await expect(page).toHaveURL(/\/$/);
+    });
+
     test('E-24: Terms navigation', async ({ page }) => {
       await page.getByRole('link', { name: 'Terms of Service' }).click();
       await expect(page).toHaveURL(/.*\/terms-of-service/);

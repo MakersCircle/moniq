@@ -182,6 +182,12 @@ function Home() {
           {t('home.docs')}
         </Link>
         <Link
+          to="/pricing"
+          className="font-mono text-[9px] md:text-[10px] text-muted-foreground/40 hover:text-foreground transition-colors uppercase tracking-[0.2em]"
+        >
+          Pricing
+        </Link>
+        <Link
           to="/privacy-policy"
           className="font-mono text-[9px] md:text-[10px] text-muted-foreground/40 hover:text-foreground transition-colors uppercase tracking-[0.2em]"
         >
