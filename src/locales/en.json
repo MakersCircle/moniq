@@ -1,5 +1,8 @@
 {
   "common": {
+    "copyMarkdown": "Copy Markdown",
+    "markdownCopied": "Markdown copied",
+    "markdownCopyFailed": "Could not copy Markdown",
     "saveChanges": "Save Changes",
     "cancel": "Cancel",
     "restore": "Restore",
@@ -68,10 +71,9 @@
     "title": "Ledger",
     "transactions": "transactions",
     "net": "Net:",
-    "exportPdf": "Export PDF",
     "export": "Export",
     "exportReport": "Export Ledger Report",
-    "exportReportDescription": "Choose a date range, account, and report type for your PDF.",
+    "exportReportDescription": "Choose a date range, account, and report type.",
     "reportType": "Report type",
     "fullList": "Full transaction list",
     "categoryWise": "Category-wise",
@@ -291,7 +293,7 @@
     "activeAccounts": "Financial Entities",
     "addAccount": "Add Account",
     "savingsBadge": "Savings",
-    "openingBalanceBadge": "Opening",
+    "currentBalanceBadge": "Current balance",
     "archivedAccounts": "Archived Accounts"
   },
   "category": {

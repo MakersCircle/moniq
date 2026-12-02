@@ -41,10 +41,11 @@ The **Recorded** column names the earliest relevant entry in [the changelog](../
 | NAV-03 | Desktop navigation uses a sidebar; mobile navigation uses a bottom bar and a new-transaction button. | 0.9.0 |
 | NAV-04 | The mobile top bar opens Settings and expands its search field when focused; entered text can be cleared with an inline clear control. | Unreleased |
 | NAV-05 | A visitor can open Docs, Privacy Policy, and Terms of Service without signing in. | 0.6.1 |
-| NAV-06 | Docs navigation opens Getting Started, Keyboard Shortcuts, FAQ, Handling Scenarios, Architecture, and Changelog; internal document links stay in app navigation. | 0.6.1, Code |
+| NAV-06 | Docs navigation opens Getting Started, Keyboard Shortcuts, FAQ, Handling Scenarios, Architecture, and Changelog; internal document links stay in app navigation. A mobile Contents drawer exposes the same documents as the desktop sidebar. | 0.6.1, Code |
 | NAV-07 | An unknown docs page shows its not-found state and a route back to Getting Started. | Code |
 | NAV-08 | An unexpected render failure shows the recovery screen with Reload Application and Clear Local Data actions. | 0.1.0 |
 | NAV-09 | The public landing page exposes its canonical and social-sharing metadata to the browser. | 0.9.0 |
+| PRICING-01 | Home links to a public pricing page showing Base, Popular, and Max at zero with the same features. | Unreleased |
 | NAV-10 | Pressing `/` outside a text field focuses the top-bar search input. | Code |
 | NAV-11 | Mobile app pages scroll within their intended content area without an extra document scroll or blank space, including when a banner is visible, and full-height surfaces follow dynamic viewport changes. | Unreleased |
 
@@ -82,6 +83,7 @@ The **Recorded** column names the earliest relevant entry in [the changelog](../
 | LEDGER-03 | Search and type filters sit in the Ledger toolbar beside Export PDF, using labeled controls on desktop and compact icons on mobile; search opens from an icon without automatically focusing the mobile input. Date, multi-select account, category, and amount range filters can be combined and cleared. The Date column filter supports multiple individual dates, Sunday-to-Saturday weeks, months, years, and an inclusive custom date range. Custom ranges preview between the selected endpoint and hovered date in either calendar, support choosing both endpoints in one calendar session, and accept either endpoint order. Clicking selected calendar periods toggles them off. Week mode highlights the full row on hover, including when the week crosses a month boundary, and uses a consistent selection color. | Unreleased |
 | LEDGER-04 | A filter with no matches shows an empty-results message inside the Ledger table while its column headings remain visible. | Unreleased |
 | LEDGER-05 | Export a PDF using radio-selected date range and report type, an independent account dropdown, and custom date calendars that appear only for a custom range. Choose both endpoints in one calendar session without an invalid-range alert while incomplete, preview the range on hover, and accept either endpoint order. | Unreleased |
+| LEDGER-MD-01 | Copy a Ledger report as Markdown using its selected date range, account and layout. Include weekdays and dates. | Unreleased |
 | LEDGER-06 | Selecting a row opens its details with date, amount, source account, category or destination account, and note over a dimmed, blurred backdrop. | Code |
 | LEDGER-07 | Edit from the detail panel changes a transaction in place and updates the ledger and balances. | 0.9.6 |
 | LEDGER-08 | Delete from the detail panel removes the transaction from active views and places it in Recently Deleted. | 0.3.0 |
@@ -97,8 +99,10 @@ The **Recorded** column names the earliest relevant entry in [the changelog](../
 | LEDGER-18 | On phones, keep Ledger scrolling vertical and prevent the table frame from horizontally panning or overflowing the page. | Unreleased |
 | LEDGER-19 | Keep phone Ledger rows visually separate after vertical scrolling and transaction-list updates, including rows with different content heights. | Unreleased |
 | LEDGER-20 | When one account is selected, the optional Balance column shows that account's balance immediately after each transaction in chronological order, even though rows are listed newest first; changing the saved order within a date recalculates each affected row's balance. | Unreleased |
-| LEDGER-21 | The phone Columns sheet lists Date, Description, Category, Account, Amount, and Balance. Date, Description, and Amount are checked and locked; Category and Account remain optional separate columns without widening Description, and Balance is disabled until one account is selected. Mark active optional columns with a red dot and provide Reset to restore the default layout. | Unreleased |
+| LEDGER-21 | The phone Columns sheet lists Date, Description, Category, Account, Amount, and Balance. Date, Description, and Amount are checked and locked; Category and Account remain optional separate columns without widening Description, and Balance is disabled until one account is selected. Mark active optional columns with a red dot aligned with the Filters dot and provide Reset to restore the default layout. | Unreleased |
 | LEDGER-22 | On desktop, selecting Balance for a single-account filter marks the Columns control with a red dot; Reset removes Balance and clears the indicator. | Unreleased |
+| LEDGER-23 | Keep Ledger filters and optional columns across route changes within a workspace. Reset on refresh and clear Balance when its account filter is removed. | Unreleased |
+| LEDGER-24 | Open Ledger from an account, category, or subcategory in Settings, including archived records, and replace previous filters with the selected scope. | Unreleased |
 
 ## 6. Manage accounts, methods, and categories
 
@@ -109,6 +113,8 @@ The **Recorded** column names the earliest relevant entry in [the changelog](../
 | ACCOUNT-03 | Edit account details, including savings and exclusion-from-net-worth flags; Liability accounts cannot be marked as savings. | 0.4.0, Code |
 | ACCOUNT-04 | Archive and reactivate an account; archived accounts are separated from active accounts. | 0.1.2 |
 | ACCOUNT-05 | Delete an archived account; a dependency guard explains why deletion is blocked when related data remains. | 0.1.2 |
+| ACCOUNT-06 | Show signed current balances by account type on active and archived cards, including changes to Ledger activity. | Unreleased |
+| SETTINGS-MD-01 | Copy accounts, category hierarchy, and payment methods as Markdown, including archived records. | Unreleased |
 | METHOD-01 | Create a named payment method linked to an active account; missing name or account is rejected. | 0.1.1, Code |
 | METHOD-02 | Edit a payment method's name or linked account. | Code |
 | METHOD-03 | Reorder active payment methods using only the six-dot handle and see that order in transaction selectors. | 0.6.0, Unreleased |

@@ -1,3 +1,5 @@
+import { CopyMarkdownButton } from '@/components/ui/copy-markdown-button';
+import { markdownTable } from '@/lib/markdown';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Reorder, useDragControls } from 'framer-motion';
 import { Plus, Pencil, Archive, Trash2, CreditCard, ArrowRight, GripVertical } from 'lucide-react';
@@ -78,19 +80,36 @@ export default function Methods() {
     <SettingsLayout>
       <div id="tour-target-methods-page" className="space-y-6 [@media(max-height:500px)]:space-y-3">
         <div className="sticky top-0 bg-background/95 backdrop-blur-md z-40 pb-4 pt-2 -mx-1 px-1 [@media(max-height:500px)]:pb-2 [@media(max-height:500px)]:pt-1">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold tracking-tight">{t('method.title')}</h2>
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center">
+                <h2 className="truncate text-lg font-bold tracking-tight sm:text-xl">
+                  {t('method.title')}
+                </h2>
                 <InfoTooltip position="bottom" text={t('method.tooltip')} />
               </div>
               <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider [@media(max-height:500px)]:hidden">
                 {t('method.activeMethods')} ({active.length})
               </p>
             </div>
-            <Button size="sm" onClick={openAdd} className="h-9 gap-2">
-              <Plus className="h-4 w-4" /> {t('method.addMethod')}
-            </Button>
+            <div className="flex shrink-0 items-center gap-2">
+              <CopyMarkdownButton
+                disabled={active.length + archived.length === 0}
+                getMarkdown={() =>
+                  markdownTable(
+                    ['Payment method', 'Linked account', 'Status'],
+                    [...active, ...archived].map(method => [
+                      method.name,
+                      accounts.find(account => account.id === method.linkedAccountId)?.name ?? '—',
+                      method.isActive ? 'Active' : 'Archived',
+                    ])
+                  )
+                }
+              />
+              <Button size="sm" onClick={openAdd} className="h-9 gap-2 px-2 sm:px-3">
+                <Plus className="h-4 w-4" /> {t('method.addMethod')}
+              </Button>
+            </div>
           </div>
         </div>
 

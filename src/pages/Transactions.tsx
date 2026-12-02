@@ -1,4 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { readLedgerDrilldown } from '@/lib/ledgerDrilldown';
+import { LedgerToolbarActiveDot } from '@/components/Transactions/LedgerToolbarActiveDot';
+import { useLedgerView } from '@/hooks/useLedgerView';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { addDays, format, startOfWeek } from 'date-fns';
 import {
   Download,
@@ -462,19 +466,35 @@ export default function Transactions() {
     useDataStore();
   const { t } = useTranslation();
 
-  const [filter, setFilter] = useState<TxnFilter>({});
-  const [datePeriod, setDatePeriod] = useState<'day' | 'week' | 'month' | 'year' | 'custom'>('day');
+  const {
+    filter,
+    setFilter,
+    datePeriod,
+    setDatePeriod,
+    optionalColumns,
+    toggleColumn,
+    resetColumns,
+  } = useLedgerView();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const consumedDrilldown = useRef<URLSearchParams | null>(null);
+  useLayoutEffect(() => {
+    if (consumedDrilldown.current === searchParams) return;
+    const drilldown = readLedgerDrilldown(searchParams, accounts, categories);
+    if (!drilldown) return;
+    consumedDrilldown.current = searchParams;
+    if (drilldown.filter) {
+      setFilter(drilldown.filter);
+      setDatePeriod('day');
+    }
+    setSearchParams(drilldown.remainingQuery, { replace: true });
+  }, [accounts, categories, searchParams, setDatePeriod, setFilter, setSearchParams]);
+
   const [dateCalendarMonth, setDateCalendarMonth] = useState(new Date());
   const [selectedTxnId, setSelectedTxnId] = useState<string | null>(null);
   const [exportDialogOpen, setExportDialogOpen] = useState<boolean | null>(null);
   const [typeFilterOpen, setTypeFilterOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
   const [columnSheetOpen, setColumnSheetOpen] = useState(false);
-  const [optionalColumns, setOptionalColumns] = useState({
-    category: false,
-    account: false,
-    balanceAfter: false,
-  });
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const mobileSearchRef = useRef<HTMLInputElement>(null);
   const mobileSearchContainerRef = useRef<HTMLDivElement>(null);
@@ -534,10 +554,6 @@ export default function Transactions() {
     }
     return values;
   }, [accounts, optionalColumns.balanceAfter, selectedAccountId, transactions]);
-  const toggleColumn = (key: keyof typeof optionalColumns) =>
-    setOptionalColumns(columns => ({ ...columns, [key]: !columns[key] }));
-  const resetColumns = () =>
-    setOptionalColumns({ category: false, account: false, balanceAfter: false });
   const hasCustomColumns = Object.values(optionalColumns).some(Boolean);
 
   const toggleType = (value: (typeof typeFilterOptions)[number]['value'], checked: boolean) => {
@@ -801,11 +817,7 @@ export default function Transactions() {
               >
                 <Columns3 className="h-4 w-4" />
                 {hasCustomColumns && (
-                  <span
-                    aria-hidden="true"
-                    data-testid="columns-active-indicator"
-                    className="absolute right-1 top-1 size-1.5 rounded-full bg-destructive ring-2 ring-background"
-                  />
+                  <LedgerToolbarActiveDot data-testid="columns-active-indicator" />
                 )}
               </Button>
               <ResponsiveModal
@@ -1002,12 +1014,12 @@ export default function Transactions() {
                 variant="outline"
                 size="sm"
                 onClick={() => setExportDialogOpen(true)}
-                aria-label={t('ledger.exportPdf')}
-                title={t('ledger.exportPdf')}
+                aria-label={t('ledger.export')}
+                title={t('ledger.export')}
                 className="h-10 w-10 shrink-0 justify-center border-0 bg-transparent px-0 shadow-none hover:bg-accent md:h-9 md:w-auto md:gap-2 md:border md:border-input md:bg-background md:px-3 md:shadow-sm"
               >
                 <Download className="h-4 w-4 -translate-x-1.5 md:translate-x-0" />
-                <span className="hidden md:inline">{t('ledger.exportPdf')}</span>
+                <span className="hidden md:inline">{t('ledger.export')}</span>
               </Button>
             </div>
           </div>

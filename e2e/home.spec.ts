@@ -122,7 +122,40 @@ test.describe('Home Page', () => {
   test.describe('5e. Navigation', () => {
     test('E-22: Docs navigation', async ({ page }) => {
       await page.getByRole('link', { name: 'Docs' }).click();
-      await expect(page).toHaveURL(/.*\/docs/);
+      await expect(page).toHaveURL(/\/docs\/getting-started$/);
+      const contents = page.getByRole('button', { name: 'Contents', exact: true });
+      const drawer = page.getByRole('dialog', { name: 'Documentation', exact: true });
+      if ((page.viewportSize()?.width ?? 0) < 768) {
+        await expect(contents).toBeVisible();
+        expect((await contents.boundingBox())!.y).toBeLessThan(24);
+      }
+      const docs = [
+        ['keyboard-shortcuts', 'Keyboard Shortcuts', 'Keyboard Shortcuts'],
+        ['faq', 'FAQ', 'Frequently Asked Questions (FAQ)'],
+        ['scenarios', 'Handling Scenarios', 'Common Scenarios'],
+        ['architecture', 'Architecture', 'System Architecture'],
+        ['changelog', 'Changelog', 'Changelog'],
+        ['getting-started', 'Getting Started', 'Getting Started with Moniq'],
+      ];
+      for (const [slug, label, heading] of docs) {
+        if ((page.viewportSize()?.width ?? 0) < 768) {
+          await contents.click();
+          await expect(drawer.locator('a[aria-current="page"]')).toHaveCount(1);
+          await drawer.getByRole('link', { name: label, exact: true }).click();
+          await expect(drawer).toBeHidden();
+        } else {
+          await page.getByRole('complementary').getByRole('link', { name: label, exact: true }).click();
+        }
+        await expect(page).toHaveURL(new RegExp(`/docs/${slug}$`));
+        await expect(page.getByRole('heading', { name: heading, exact: true, level: 1 })).toBeVisible();
+      }
+      const isMobile = (page.viewportSize()?.width ?? 0) < 768;
+      if (isMobile) await contents.click();
+      const sidebar = isMobile ? drawer : page.getByRole('complementary');
+      await expect(sidebar.getByRole('img', { name: 'Moniq', exact: true })).toBeVisible();
+      await sidebar.getByRole('link', { name: /^Version .*view changelog$/ }).click();
+      await expect(page).toHaveURL(/\/docs\/changelog$/);
+      if (isMobile) await expect(drawer).toBeHidden();
     });
     
     test('E-23: Privacy Policy navigation', async ({ page }) => {
@@ -130,6 +163,22 @@ test.describe('Home Page', () => {
       await expect(page).toHaveURL(/.*\/privacy-policy/);
     });
     
+    test('PRICING-01: all plans are free', async ({ page }) => {
+      await page.getByRole('link', { name: 'Pricing', exact: true }).click();
+      await expect(page).toHaveURL(/\/pricing$/);
+      for (const name of ['Base', 'Popular', 'Max']) {
+        const plan = page.getByRole('region', { name });
+        await expect(plan.getByText('$0', { exact: true })).toBeVisible();
+        await expect(plan.getByRole('listitem')).toHaveCount(6);
+        await expect(plan.getByRole('link', { name: `Get started with ${name}` })).toHaveAttribute('href', '/');
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        page.viewportSize()!.width
+      );
+      await page.getByRole('link', { name: 'Back to Moniq' }).click();
+      await expect(page).toHaveURL(/\/$/);
+    });
+
     test('E-24: Terms navigation', async ({ page }) => {
       await page.getByRole('link', { name: 'Terms of Service' }).click();
       await expect(page).toHaveURL(/.*\/terms-of-service/);

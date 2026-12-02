@@ -31,7 +31,7 @@ test('CATEGORY-06: only the handle reorders within its group', async ({ demoPage
   const alpha = needs.locator('li').filter({ hasText: 'Alpha' });
   const bravo = needs.locator('li').filter({ hasText: 'Bravo' });
   await alpha.evaluate(element => element.scrollIntoView({ block: 'center' }));
-  const needsNames = () => needs.locator('li p.font-bold').allTextContents();
+  const needsNames = () => needs.locator('li a[href*="showTransactions=category"]').allTextContents();
   const storeNeedsOrder = () =>
     page.evaluate(() => {
       const app = window as typeof window & { useDataStore?: { getState: () => DataState } };
@@ -128,7 +128,7 @@ test('CATEGORY-06: only the handle reorders within its group', async ({ demoPage
     )
     .toEqual(reorderedNames);
   await page.reload();
-  await expect(needs.locator('li p.font-bold')).toHaveText(reorderedNames);
+  await expect(needs.locator('li a[href*="showTransactions=category"]')).toHaveText(reorderedNames);
 
   await alpha.getByRole('button', { name: /Reorder Alpha within Needs/ }).focus();
   await page.keyboard.press('ArrowUp');

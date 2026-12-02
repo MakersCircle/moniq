@@ -47,7 +47,7 @@ test('LEDGER-13: amount range filter combines slider and precise values', async 
   await page.getByRole('link', { name: 'Ledger', exact: true }).first().click();
 
   await expect(page.getByText('Net', { exact: true })).toHaveCount(0);
-  const ledgerToolbar = page.getByRole('button', { name: 'Export PDF' }).locator('xpath=..');
+  const ledgerToolbar = page.getByRole('button', { name: 'Export' }).locator('xpath=..');
   await expect(
     ledgerToolbar.locator('input[placeholder="Search description..."]:not([aria-label])')
   ).toBeVisible();
@@ -131,7 +131,7 @@ test('LEDGER-14: ledger toolbar adapts type filter to desktop and mobile', async
     width < 768
       ? page.getByRole('button', { name: /^Filters/ })
       : page.getByRole('button', { name: 'Filter by type' });
-  const exportButton = page.getByRole('button', { name: 'Export PDF' });
+  const exportButton = page.getByRole('button', { name: 'Export' });
   const ledgerHeading = page.getByRole('heading', { name: 'Ledger' });
 
   await expect(typeFilter).toBeVisible();
@@ -192,7 +192,7 @@ test('LEDGER-14: ledger toolbar adapts type filter to desktop and mobile', async
     const columnsButton = page.getByRole('button', { name: 'Columns' });
     await expect(columnsButton).toHaveJSProperty('clientWidth', 40);
     await expect(typeFilter).toHaveJSProperty('innerText', '');
-    await expect(exportButton.getByText('Export PDF', { exact: true })).toBeHidden();
+    await expect(exportButton.getByText('Export', { exact: true })).toBeHidden();
     const searchGlyph = await searchIcon.locator('svg').boundingBox();
     const typeGlyph = await typeFilter.locator('svg').first().boundingBox();
     const columnsGlyph = await columnsButton.locator('svg').boundingBox();
@@ -250,7 +250,7 @@ test('LEDGER-14: ledger toolbar adapts type filter to desktop and mobile', async
     await expect(searchInput).toBeVisible();
     await expect.poll(async () => (await typeFilter.boundingBox())?.width).toBe(120);
     await expect(typeFilter).toHaveText('All Types');
-    await expect(exportButton).toHaveText('Export PDF');
+    await expect(exportButton).toHaveText('Export');
   }
 });
 

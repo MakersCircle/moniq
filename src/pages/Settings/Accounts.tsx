@@ -1,8 +1,14 @@
+import { Link } from 'react-router-dom';
+import { ledgerDrilldownHref } from '@/lib/ledgerDrilldown';
+import { CopyMarkdownButton } from '@/components/ui/copy-markdown-button';
+import { markdownTable } from '@/lib/markdown';
 import { useState } from 'react';
 import { Plus, Pencil, Archive, Trash2, Landmark, CreditCard } from 'lucide-react';
 import { useDataStore } from '@/store/dataStore';
 import { AccountForm, type AccountFormData } from '@/components/Forms/AccountForm';
 import type { Account } from '@/types';
+import { useAllBalances } from '@/hooks/useComputed';
+import { formatCurrency } from '@/utils/format';
 import { useTranslation } from '@/hooks/useTranslation';
 
 import { InfoTooltip } from '@/components/ui/info-tooltip';
@@ -16,6 +22,27 @@ export default function Accounts() {
   const { accounts, settings, addAccount, updateAccount, archiveAccount, deleteAccount } =
     useDataStore();
   const { t } = useTranslation();
+  const balances = useAllBalances();
+
+  const formatBalance = (account: Account) => {
+    const balance = (balances[account.id] ?? 0) * (account.type === 'Liability' ? -1 : 1);
+    return `${balance > 0 ? '+' : ''}${formatCurrency(balance, settings)}`;
+  };
+
+  const renderBalance = (account: Account) => {
+    return (
+      <div className="shrink-0 text-right">
+        <p
+          className={`text-xs font-bold mono ${account.type === 'Asset' ? 'text-income' : 'text-expense'}`}
+        >
+          {formatBalance(account)}
+        </p>
+        <p className="text-[9px] font-medium uppercase text-muted-foreground">
+          {t('account.currentBalanceBadge')}
+        </p>
+      </div>
+    );
+  };
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Account | null>(null);
   const [deleteError, setDeleteError] = useState<Record<string, string>>({});
@@ -55,19 +82,37 @@ export default function Accounts() {
     <SettingsLayout>
       <div id="tour-target-accounts-page" className="space-y-6">
         <div className="sticky top-0 bg-background/95 backdrop-blur-md z-40 pb-4 pt-2 -mx-1 px-1">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold tracking-tight">{t('common.accounts')}</h2>
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center">
+                <h2 className="truncate text-lg font-bold tracking-tight sm:text-xl">
+                  {t('common.accounts')}
+                </h2>
                 <InfoTooltip position="bottom" text={t('account.tooltip')} />
               </div>
               <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
                 {t('account.activeAccounts')} ({activeAccounts.length})
               </p>
             </div>
-            <Button size="sm" onClick={openAdd} className="h-9 gap-2">
-              <Plus className="h-4 w-4" /> {t('account.addAccount')}
-            </Button>
+            <div className="flex shrink-0 items-center gap-2">
+              <CopyMarkdownButton
+                disabled={activeAccounts.length + archivedAccounts.length === 0}
+                getMarkdown={() =>
+                  markdownTable(
+                    ['Account', 'Type', 'Current balance', 'Status'],
+                    [...activeAccounts, ...archivedAccounts].map(account => [
+                      account.name,
+                      account.type,
+                      formatBalance(account),
+                      account.isActive ? 'Active' : 'Archived',
+                    ])
+                  )
+                }
+              />
+              <Button size="sm" onClick={openAdd} className="h-9 gap-2 px-2 sm:px-3">
+                <Plus className="h-4 w-4" /> {t('account.addAccount')}
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -86,7 +131,12 @@ export default function Accounts() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="font-bold text-sm tracking-tight">{a.name}</p>
+                        <Link
+                          to={ledgerDrilldownHref('account', a.id)}
+                          className="truncate text-sm font-bold tracking-tight hover:text-primary hover:underline"
+                        >
+                          {a.name}
+                        </Link>
                         {a.isSavings && (
                           <span className="text-[8px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-black uppercase tracking-widest">
                             {t('account.savingsBadge')}
@@ -98,15 +148,7 @@ export default function Accounts() {
                         {a.description ? ` • ${a.description}` : ''}
                       </p>
                     </div>
-                    <div className="text-right pr-2">
-                      <p className="text-xs font-bold mono">
-                        {settings.currencySymbol}
-                        {a.initialBalance.toLocaleString()}
-                      </p>
-                      <p className="text-[9px] text-muted-foreground font-medium uppercase">
-                        {t('account.openingBalanceBadge')}
-                      </p>
-                    </div>
+                    {renderBalance(a)}
                     <div className="flex items-center gap-1 opacity-10 group-hover:opacity-100 transition-opacity">
                       <Button
                         variant="ghost"
@@ -141,8 +183,16 @@ export default function Accounts() {
               {archivedAccounts.map(a => (
                 <div key={a.id}>
                   <div className="flex items-center justify-between p-3 px-4 rounded-lg bg-accent/20 border border-transparent opacity-60">
-                    <span className="text-xs font-bold text-muted-foreground">{a.name}</span>
-                    <div className="flex items-center gap-1">
+                    <div className="min-w-0 flex-1 pr-2">
+                      <Link
+                        to={ledgerDrilldownHref('account', a.id)}
+                        className="block truncate text-xs font-bold text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        {a.name}
+                      </Link>
+                    </div>
+                    {renderBalance(a)}
+                    <div className="flex shrink-0 items-center gap-1">
                       <Button
                         variant="ghost"
                         size="sm"

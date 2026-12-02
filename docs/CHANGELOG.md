@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **Settings to Ledger**: Open transactions for an account, category, or subcategory directly from its name in Settings. Each link filters to that exact row.
+
+- **Mobile Ledger Indicators**: Align the active dots on the Filters and Columns buttons.
+
+- **Ledger View**: Keep filters and optional columns across page navigation in the same workspace. Reset them on refresh and hide Balance when the account filter no longer selects exactly one account.
+
+- **Ledger Markdown**: Copy either Ledger report layout as Markdown with weekday and date, using the same filters as the PDF download.
+
+- **Pricing**: Add a public pricing page with three tongue-in-cheek plans, each free with the same features.
+
+- **Mobile Docs Navigation**: Use app-style navigation with icons, a desktop sidebar, and a sliding mobile drawer. Tighten the mobile header spacing and add the Moniq wordmark and current version to both navigation panels.
+
+- **Settings Markdown**: Copy accounts, category and subcategory names, and payment methods as Markdown.
+
+- **Settings Accounts**: Show signed current balances on active and archived accounts, with colors for assets and liabilities.
+
 ### Fixed
 - **Silent PWA Auto-Update**: Switch `VitePWA` back to `autoUpdate` with Workbox `skipWaiting` and `clientsClaim` enabled, and remove the repeated update prompt toast so new deployments activate and reload automatically in both normal browsers and installed PWAs.
 
